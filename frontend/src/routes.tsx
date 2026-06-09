@@ -1,6 +1,7 @@
 import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { AppLayout } from './layouts'
+import { NotFoundPage } from './shared/components/ui/NotFoundPage'
 import {
   DashboardPage,
   AlertsPage,
@@ -56,6 +57,6 @@ export const routes = [
   },
   {
     path: '*',
-    element: <Navigate to="/" replace />,
+    element: <NotFoundPage />,
   },
 ]
