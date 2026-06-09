@@ -41,13 +41,13 @@
 **Tailwind-only.** Toàn bộ styling dùng Tailwind utility classes. **Không** CSS Modules
 (`.module.css`), **không** `style={{ ... }}` với CSS variable. Component = LeafyGreen + Tailwind.
 
-| Thư viện                 | Mục đích                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| Tailwind CSS v4          | Toàn bộ styling — layout, spacing, color, typography                          |
-| `@theme` (global.css)    | Design tokens → utilities (`bg-mongo-green`, `rounded-card`, `font-display`…) |
-| `@utility` (global.css)  | Helper classes lặp lại: `page-container`, `tech-label`, `pulse-dot`           |
-| `@leafygreen-ui/palette` | Color values dạng JS cho Recharts (`palette.red.base`, v.v.)                  |
-| `clsx`                   | Conditional className composition                                             |
+| Thư viện                       | Mục đích                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| Tailwind CSS v4                | Toàn bộ styling — layout, spacing, color, typography                           |
+| `lg-tokens.css` (generated)    | Color utilities (`bg-surface-*`, `text-content-*`, `bg-mongo-green`…) sinh từ LeafyGreen qua `npm run gen:tokens` |
+| `@leafygreen-ui/tokens`        | Nguồn semantic color (flip light/dark) cho codegen + dùng trong JS             |
+| `@leafygreen-ui/palette`       | Color values dạng JS cho Recharts + nguồn brand color cố định cho codegen      |
+| `clsx`                         | Conditional className composition                                             |
 
 Xem chi tiết ở [Styling Conventions](#styling--tailwind-only).
 
@@ -188,12 +188,12 @@ src/
 │   └── index.ts
 │
 ├── contexts/
-│   └── ThemeContext.tsx         # Theme global, dùng trong LGBridge
+│   ├── ThemeContext.tsx         # ThemeProvider: darkMode state + LeafyGreenProvider
+│   └── theme.ts                 # ThemeToggleContext + useThemeToggle (non-component)
 │
 ├── styles/
-│   ├── global.css              # @import tailwindcss + @theme tokens + @utility + base
-│   ├── theme.css               # Chỉ semantic light/dark vars (.theme-light/.theme-dark)
-│   └── fonts.css
+│   ├── global.css              # @import tailwindcss + lg-tokens + fonts + base + keyframes
+│   └── lg-tokens.css           # GENERATED — color vars (@theme light + .theme-dark)
 │
 ├── routes.tsx
 ├── App.tsx                     # Tất cả providers + BrowserRouter
@@ -206,11 +206,10 @@ src/
 
 ```
 QueryClientProvider
-  └── ThemeProvider
-        └── LGBridge (LeafyGreenProvider + darkMode)
-              └── ToastProvider
-                    └── BrowserRouter
-                          └── AppRoutes
+  └── ThemeProvider (owns darkMode + wraps LeafyGreenProvider)
+        └── ToastProvider
+              └── BrowserRouter
+                    └── AppRoutes
 ```
 
 ### Quy tắc `index.ts` cho mỗi feature
@@ -262,24 +261,24 @@ Nếu state cần đọc từ **nhiều feature khác nhau** → dùng Zustand s
 
 - ✅ Chỉ dùng **Tailwind utility classes**. Component = LeafyGreen + Tailwind.
 - ❌ Không `.module.css`. ❌ Không `style={{ color: 'var(--…)' }}` (inline CSS variable).
-- Design token = Tailwind utility (map trong `@theme` ở `global.css`, theo LeafyGreen palette):
+- Design token = Tailwind utility. Color tokens được **generate** vào `lg-tokens.css` từ LeafyGreen (`npm run gen:tokens`) — không tự define màu, không hard-code hex:
 
-| Token                  | Utility ví dụ                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| Brand color            | `bg-mongo-green`, `text-forest-black`, `border-dark-green`                    |
-| Semantic (theme-aware) | `bg-surface`, `bg-surface-2`, `text-content`, `text-content-2`, `border-edge` |
-| Status hue             | `text-critical`, `bg-warning`, `border-info`                                  |
-| Radius                 | `rounded-subtle`, `rounded-standard`, `rounded-card`, `rounded-pill`          |
-| Shadow                 | `shadow-subtle`, `shadow-standard`, `shadow-prominent`                        |
-| Font                   | `font-display`, `font-body`, `font-code`                                      |
-| Font size              | scale mặc định + `text-caption`, `text-sub-hero`                              |
+| Token                  | Utility ví dụ                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| Brand (cố định)        | `bg-mongo-green`, `text-forest-black`, `text-dark-green`, `border-teal-gray`, `text-silver-teal` |
+| Semantic (theme-aware) | `bg-surface-primary`, `bg-surface-secondary`, `text-content-primary`, `text-content-secondary`, `border-edge-secondary` |
+| Status hue (theme-aware)| `text-content-error`, `bg-surface-warning`, `border-edge-info`, `text-icon-success`               |
+| Radius                 | `rounded-sm` (4) `rounded-lg` (8) `rounded-xl` (12) `rounded-2xl` (16) — scale Tailwind |
+| Shadow                 | `shadow-sm`, `shadow-md`, `shadow-lg` — scale Tailwind                                |
+| Font                   | `font-sans` (Euclid), `font-serif` (Value Serif), `font-mono` (Source Code Pro)      |
+| Font size              | scale mặc định Tailwind (`text-sm`, `text-base`, `text-lg`, `text-4xl`…)             |
 
 - Spacing dùng scale mặc định của Tailwind (khớp 8px base: `p-2`=8px, `p-6`=24px, `p-8`=32px…).
-- Helper lặp lại → `@utility` trong `global.css`: `page-container` (wrapper 1200px), `tech-label`, `pulse-dot`.
-- Theme sáng/tối: `.theme-light` / `.theme-dark` (ThemeContext toggle trên `<html>`) đổi semantic vars;
-  utility `bg-surface`/`text-content` tự đổi theo.
+- Pattern lặp lại → **component** (không phải `@utility`): `<PageContainer>` (wrapper 1200px), `<TechLabel>`, `<PulseDot>`, `<PageHero>`, `<SectionHeader>` trong `shared/components/`.
+- Theme tối: `.theme-dark` trên `<html>` (ThemeProvider toggle) override các semantic var;
+  utility `bg-surface-*`/`text-content-*` tự đổi theo. Light là mặc định (không có `.theme-light`).
 - **Color value dạng JS** (Recharts stroke, tick, tooltip) → import từ `@leafygreen-ui/palette`
-  (`palette.red.base`, `palette.gray.dark1`…), không hard-code hex.
+  (`palette.red.base`, `palette.gray.dark1`…) hoặc `color[theme]` từ `@leafygreen-ui/tokens`, không hard-code hex.
 - Override style của LG component → Tailwind arbitrary variant: `className="[&_button]:w-full"`,
   hoặc `!` important khi cần thắng style nội bộ của LG (`!text-mongo-green`).
 
@@ -289,8 +288,8 @@ import { Card } from '@leafygreen-ui/card'
 import Button from '@leafygreen-ui/button'
 
 ;<Card className="border-t-4 border-t-mongo-green">
-  <h3 className="mb-3 text-xl text-content">Title</h3>
-  <p className="text-caption text-content-2">Subtitle</p>
+  <h3 className="mb-3 text-xl text-content-primary">Title</h3>
+  <p className="text-sm text-content-secondary">Subtitle</p>
   <Button variant="primary" size="small" className="mt-4">
     Save
   </Button>
@@ -1098,11 +1097,11 @@ import { Card } from '@leafygreen-ui/card'
 // padding/border/shadow đã built-in. Thêm accent/layout bằng Tailwind className.
 
 <Card className="border-t-4 border-t-mongo-green">
-  <h3 className="text-xl text-content">Optimized</h3>
+  <h3 className="text-xl text-content-primary">Optimized</h3>
 </Card>
 
 // Card "rỗng" kiểu dashed (vd. step card)
-<Card className="border border-dashed border-edge bg-transparent shadow-none">…</Card>
+<Card className="border border-dashed border-edge-secondary bg-transparent shadow-none">…</Card>
 ```
 
 ### Badge — trạng thái, nhãn
@@ -1370,28 +1369,28 @@ import { ServerCrash } from 'lucide-react'
 ## New Feature Checklist
 
 ```
-□ Tạo folder features/<name>/ với sub-folders: api/, components/, hooks/, pages/, types/
-□ types/<name>.types.ts
-    □ API response interfaces — attributes snake_case
-    □ Frontend-only types — attributes camelCase
-□ api/<name>.api.ts — fetch functions return typed data
-□ api/<name>.keys.ts — query key factory (all, list, detail)
-□ hooks/ — useQuery cho read, useMutation cho write (toast trong onSuccess/onError)
-□ components/ — mỗi component có loading (SkeletonLoader) và error state
-    □ Logic phức tạp → extract use<ComponentName>.ts cùng folder
-    □ Destructive actions dùng ConfirmationModal
-    □ List/query rỗng → dùng <EmptyState> thay vì render null
-□ pages/<Name>Page.tsx
-□ features/<name>/index.ts — chỉ export public API
-□ routes.tsx — thêm route
-□ Header.tsx — thêm nav link nếu cần
-□ Có form? → tạo *.schema.ts + useLoginForm.ts, dùng zodResolver
-□ Có real-time? → tạo use<Name>Socket.ts dùng useWebSocket từ shared
-□ Có shared UI state cross-feature? → tạo shared/stores/<name>.store.ts, selector
-□ Có state chỉ trong feature/subtree? → feature-level Context trong contexts/
-□ Có data transform (API → UI shape)? → tạo utils/<name>.utils.ts
-□ Có magic strings/numbers lặp lại? → thêm vào shared/constants/
-□ npm run lint && npm run format:check
+[ ] Tạo folder features/<name>/ với sub-folders: api/, components/, hooks/, pages/, types/
+[ ] types/<name>.types.ts
+    [ ] API response interfaces — attributes snake_case
+    [ ] Frontend-only types — attributes camelCase
+[ ] api/<name>.api.ts — fetch functions return typed data
+[ ] api/<name>.keys.ts — query key factory (all, list, detail)
+[ ] hooks/ — useQuery cho read, useMutation cho write (toast trong onSuccess/onError)
+[ ] components/ — mỗi component có loading (SkeletonLoader) và error state
+    [ ] Logic phức tạp → extract use<ComponentName>.ts cùng folder
+    [ ] Destructive actions dùng ConfirmationModal
+    [ ] List/query rỗng → dùng <EmptyState> thay vì render null
+[ ] pages/<Name>Page.tsx
+[ ] features/<name>/index.ts — chỉ export public API
+[ ] routes.tsx — thêm route
+[ ] Header.tsx — thêm nav link nếu cần
+[ ] Có form? → tạo *.schema.ts + useLoginForm.ts, dùng zodResolver
+[ ] Có real-time? → tạo use<Name>Socket.ts dùng useWebSocket từ shared
+[ ] Có shared UI state cross-feature? → tạo shared/stores/<name>.store.ts, selector
+[ ] Có state chỉ trong feature/subtree? → feature-level Context trong contexts/
+[ ] Có data transform (API → UI shape)? → tạo utils/<name>.utils.ts
+[ ] Có magic strings/numbers lặp lại? → thêm vào shared/constants/
+[ ] npm run lint && npm run format:check
 ```
 
 ---
@@ -1407,6 +1406,7 @@ npm run format         # Prettier format toàn bộ
 npm run format:check   # Prettier check (dùng trong CI)
 npm run preview        # Preview production build
 npm run typecheck      # Chỉ TypeScript check, không build
+npm run gen:tokens     # Generate design tokens từ leafygreen
 ```
 
 ### Environment Variables
