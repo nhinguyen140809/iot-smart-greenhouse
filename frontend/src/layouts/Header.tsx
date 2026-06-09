@@ -4,6 +4,7 @@ import { Leaf, LogOut, Moon, Sun, User as UserIcon } from 'lucide-react'
 import Button from '@leafygreen-ui/button'
 import { useDarkMode } from '@leafygreen-ui/leafygreen-provider'
 import { useThemeToggle } from '../contexts/theme'
+import { PageContainer } from '../shared/components/layout'
 import { logout, getCurrentUser } from '../services'
 
 const navItems = [
@@ -30,7 +31,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-[1000] flex h-18 items-center border-b border-teal-gray/50 bg-forest-black/90 text-white backdrop-blur-[8px]">
-      <div className="page-container flex items-center justify-between">
+      <PageContainer className="flex items-center justify-between">
         <Link
           to="/"
           className="flex items-center gap-2 text-white transition-opacity hover:opacity-90"
@@ -79,7 +80,7 @@ export const Header: React.FC = () => {
               </span>
               <button
                 onClick={handleLogout}
-                className="flex items-center p-1 text-cool-gray transition-colors hover:text-critical"
+                className="flex items-center p-1 text-silver-teal transition-colors hover:text-content-error"
                 title="Logout"
               >
                 <LogOut size={16} />
@@ -87,7 +88,7 @@ export const Header: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
+      </PageContainer>
     </header>
   )
 }

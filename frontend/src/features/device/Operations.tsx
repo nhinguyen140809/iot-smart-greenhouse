@@ -14,6 +14,12 @@ import {
   Cell,
 } from '@leafygreen-ui/table'
 import { EmptyState } from '../../shared/components/ui/EmptyState'
+import { TechLabel } from '../../shared/components/ui/TechLabel'
+import {
+  PageContainer,
+  PageHero,
+  SectionHeader,
+} from '../../shared/components/layout'
 import {
   getActuators,
   toggleActuator,
@@ -125,38 +131,29 @@ export const Operations: React.FC = () => {
 
   return (
     <>
-      <section className="bg-forest-black py-20">
-        <div className="page-container">
-          <p className="tech-label !bg-mongo-green/10 !text-mongo-green">
-            System Control
-          </p>
-          <h1 className="mt-2 text-mongo-green">Device Operations</h1>
-          <p className="mt-2 max-w-[600px] text-lg leading-snug text-silver-teal">
-            Fine-tune your ecosystem by setting intelligent thresholds and
-            managing hardware overrides.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        label="System Control"
+        title="Device Operations"
+        subtitle="Fine-tune your ecosystem by setting intelligent thresholds and managing hardware overrides."
+      />
 
-      <section className="bg-surface-2 pb-20 pt-16">
-        <div className="page-container">
+      <section className="bg-surface-secondary pb-20 pt-16">
+        <PageContainer>
           {/* Threshold Configurations */}
           <div className="mb-16">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b-2 border-surface-2 pb-4">
-              <div>
-                <h2 className="mb-1">Threshold Configurations</h2>
-                <p className="text-sm text-content-2">
-                  Define optimal ranges for automated system responses
-                </p>
-              </div>
-              <Button
-                variant="default"
-                onClick={() => fetchData(true)}
-                size="small"
-              >
-                Refresh Data
-              </Button>
-            </div>
+            <SectionHeader
+              title="Threshold Configurations"
+              subtitle="Define optimal ranges for automated system responses"
+              actions={
+                <Button
+                  variant="default"
+                  onClick={() => fetchData(true)}
+                  size="small"
+                >
+                  Refresh Data
+                </Button>
+              }
+            />
 
             {loading ? (
               <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-8">
@@ -172,9 +169,9 @@ export const Operations: React.FC = () => {
                   <Card key={config.id}>
                     <div className="mb-4 flex items-start justify-between">
                       <div>
-                        <p className="tech-label mb-1 !bg-transparent !p-0">
+                        <TechLabel variant="bare" className="mb-1">
                           Metric
-                        </p>
+                        </TechLabel>
                         <h3 className="text-xl">
                           {METRIC_LABELS[config.metric_name] ?? 'Unknown'}
                         </h3>
@@ -191,7 +188,7 @@ export const Operations: React.FC = () => {
                       </Button>
                     </div>
 
-                    <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-6 rounded-lg bg-surface-2 p-6">
+                    <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-6 rounded-lg bg-surface-secondary p-6">
                       <TextInput
                         label="Ideal Min"
                         type="number"
@@ -241,7 +238,7 @@ export const Operations: React.FC = () => {
                         }
                       />
                     </div>
-                    <div className="mt-6 flex items-center justify-between text-[10px] text-cool-gray">
+                    <div className="mt-6 flex items-center justify-between text-[10px] text-content-secondary">
                       <span className="font-semibold">
                         ID: {config.id.toString().padStart(3, '0')}
                       </span>
@@ -258,14 +255,10 @@ export const Operations: React.FC = () => {
 
           {/* Actuator Control */}
           <div className="mb-16">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b-2 border-surface-2 pb-4">
-              <div>
-                <h2 className="mb-1">Actuator Control</h2>
-                <p className="text-sm text-content-2">
-                  Direct hardware interaction and manual state management
-                </p>
-              </div>
-            </div>
+            <SectionHeader
+              title="Actuator Control"
+              subtitle="Direct hardware interaction and manual state management"
+            />
 
             {loading ? (
               <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-8">
@@ -281,11 +274,11 @@ export const Operations: React.FC = () => {
                   <Card key={actuator.device_code}>
                     <div className="mb-6 flex items-start justify-between">
                       <div>
-                        <p className="tech-label mb-1 !bg-transparent !p-0">
+                        <TechLabel variant="bare" className="mb-1">
                           {actuator.type}
-                        </p>
+                        </TechLabel>
                         <h3 className="text-xl">{actuator.name}</h3>
-                        <p className="mt-1 text-[10px] text-cool-gray">
+                        <p className="mt-1 text-[10px] text-content-secondary">
                           CODE: {actuator.device_code}
                         </p>
                       </div>
@@ -324,7 +317,7 @@ export const Operations: React.FC = () => {
                     </div>
 
                     <div className="mt-4 flex items-center gap-2">
-                      <label className="text-[10px] font-semibold text-cool-gray">
+                      <label className="text-[10px] font-semibold text-content-secondary">
                         OVERRIDE DURATION (MIN):
                       </label>
                       <div className="w-24">
@@ -357,8 +350,8 @@ export const Operations: React.FC = () => {
                           RESUME AUTO MODE
                         </Button>
                         {actuator.manual_expire_at && (
-                          <div className="mt-4 rounded-sm bg-info/5 p-1.5 text-center">
-                            <p className="text-[9px] font-bold uppercase text-action-blue">
+                          <div className="mt-4 rounded-sm bg-surface-info p-1.5 text-center">
+                            <p className="text-[9px] font-bold uppercase text-content-link">
                               Manual override expires at{' '}
                               {new Date(
                                 actuator.manual_expire_at
@@ -379,23 +372,19 @@ export const Operations: React.FC = () => {
 
           {/* System Logs */}
           <div>
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b-2 border-surface-2 pb-4">
-              <div>
-                <h2 className="mb-1">System Logs</h2>
-                <p className="text-sm text-content-2">
-                  Audit trail of recent device actions and triggers
-                </p>
-              </div>
-            </div>
+            <SectionHeader
+              title="System Logs"
+              subtitle="Audit trail of recent device actions and triggers"
+            />
 
             {loading ? (
-              <div className="overflow-hidden rounded-xl border border-edge bg-surface p-6 shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-edge-secondary bg-surface-primary p-6 shadow-sm">
                 <ParagraphSkeleton />
               </div>
             ) : logs.length === 0 ? (
               <EmptyState message="No action history available for this period." />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-edge bg-surface shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-edge-secondary bg-surface-primary shadow-sm">
                 <Table>
                   <TableHead>
                     <HeaderRow>
@@ -436,7 +425,7 @@ export const Operations: React.FC = () => {
                             {log.trigger_source}
                           </Badge>
                         </Cell>
-                        <Cell className="italic text-content-2">
+                        <Cell className="italic text-content-secondary">
                           {log.note || 'No additional details.'}
                         </Cell>
                       </Row>
@@ -446,7 +435,7 @@ export const Operations: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
+        </PageContainer>
       </section>
     </>
   )

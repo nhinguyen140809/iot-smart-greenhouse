@@ -14,6 +14,9 @@ import { Select, Option } from '@leafygreen-ui/select'
 import { CardSkeleton, ParagraphSkeleton } from '@leafygreen-ui/skeleton-loader'
 import { palette } from '@leafygreen-ui/palette'
 import { EmptyState } from '../../shared/components/ui/EmptyState'
+import { TechLabel } from '../../shared/components/ui/TechLabel'
+import { PulseDot } from '../../shared/components/ui/PulseDot'
+import { PageContainer, PageHero } from '../../shared/components/layout'
 import {
   getLatestTelemetry,
   getTelemetryHistory,
@@ -26,7 +29,7 @@ const AXIS_COLOR = palette.gray.dark1
 const GRID_COLOR = palette.gray.light2
 
 const datetimeInputClass =
-  'h-10 min-w-[120px] rounded-md border border-edge bg-surface px-3 text-sm text-content focus:border-mongo-green focus:outline-none focus:ring-2 focus:ring-mongo-green/10'
+  'h-10 min-w-[120px] rounded-md border border-edge-secondary bg-surface-primary px-3 text-sm text-content-primary focus:border-mongo-green focus:outline-none focus:ring-2 focus:ring-mongo-green/10'
 
 export const Dashboard: React.FC = () => {
   const [readings, setReadings] = useState<TelemetryReading[]>([])
@@ -130,21 +133,21 @@ export const Dashboard: React.FC = () => {
           label: 'Temperature',
           unit: '°C',
           color: palette.red.base,
-          colorClass: 'text-critical',
+          colorClass: 'text-content-error',
         }
       case '1':
         return {
           label: 'Humidity',
           unit: '%',
           color: palette.blue.base,
-          colorClass: 'text-info',
+          colorClass: 'text-content-info',
         }
       case '2':
         return {
           label: 'Light',
           unit: ' lux',
           color: palette.yellow.base,
-          colorClass: 'text-warning',
+          colorClass: 'text-content-warning',
         }
       default:
         return {
@@ -158,21 +161,14 @@ export const Dashboard: React.FC = () => {
 
   return (
     <>
-      <section className="bg-forest-black py-20">
-        <div className="page-container">
-          <p className="tech-label !bg-mongo-green/10 !text-mongo-green">
-            Real-Time Monitoring
-          </p>
-          <h1 className="mt-2 text-mongo-green">Dashboard</h1>
-          <p className="mt-2 max-w-[600px] text-lg text-silver-teal">
-            Monitor your agricultural sensor networks with high precision and
-            historical depth.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        label="Real-Time Monitoring"
+        title="Dashboard"
+        subtitle="Monitor your agricultural sensor networks with high precision and historical depth."
+      />
 
-      <section className="bg-surface-2 py-16">
-        <div className="page-container">
+      <section className="bg-surface-secondary py-16">
+        <PageContainer>
           {/* KPI grid */}
           <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
             {loading ? (
@@ -191,25 +187,25 @@ export const Dashboard: React.FC = () => {
                 return (
                   <Card key={idx}>
                     <div className="mb-4 flex items-center justify-between">
-                      <p className="tech-label">{reading.device_code}</p>
-                      <div className="pulse-dot h-2.5 w-2.5 rounded-full bg-mongo-green" />
+                      <TechLabel>{reading.device_code}</TechLabel>
+                      <PulseDot />
                     </div>
-                    <h3 className="text-sm uppercase tracking-[0.05em] text-content-2">
+                    <h3 className="text-sm uppercase tracking-[0.05em] text-content-secondary">
                       {reading.metric_name}
                     </h3>
                     <div className="my-2 flex items-baseline gap-1.5">
-                      <span className="text-4xl font-extrabold leading-none tracking-[-0.04em] text-content">
+                      <span className="text-4xl font-extrabold leading-none tracking-[-0.04em] text-content-primary">
                         {reading.value}
                       </span>
-                      <span className="text-xl font-semibold text-content-2">
+                      <span className="text-xl font-semibold text-content-secondary">
                         {info.unit}
                       </span>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-edge pt-2">
-                      <span className="text-[10px] font-medium text-cool-gray">
+                    <div className="mt-4 flex items-center justify-between border-t border-edge-secondary pt-2">
+                      <span className="text-[10px] font-medium text-content-secondary">
                         LIVE DATA
                       </span>
-                      <span className="text-[10px] text-cool-gray">
+                      <span className="text-[10px] text-content-secondary">
                         {new Date(reading.recorded_at).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -226,7 +222,7 @@ export const Dashboard: React.FC = () => {
             <div className="mb-8 flex flex-col gap-8">
               <div>
                 <h2 className="mb-1">Analytics History</h2>
-                <p className="text-sm text-content-2">
+                <p className="text-sm text-content-secondary">
                   Visualize trends and patterns over time
                 </p>
               </div>
@@ -236,7 +232,7 @@ export const Dashboard: React.FC = () => {
                   <div className="flex flex-col gap-1.5">
                     <label
                       id="aggregation-label"
-                      className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray"
+                      className="text-xs font-bold uppercase tracking-[0.05em] text-content-secondary"
                     >
                       Aggregation
                     </label>
@@ -255,7 +251,7 @@ export const Dashboard: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray">
+                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-content-secondary">
                       Start Range
                     </label>
                     <input
@@ -267,7 +263,7 @@ export const Dashboard: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray">
+                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-content-secondary">
                       End Range
                     </label>
                     <input
@@ -317,7 +313,7 @@ export const Dashboard: React.FC = () => {
               ].map((chart, index) => (
                 <div
                   key={index}
-                  className="border-b border-edge pb-12 last:border-b-0"
+                  className="border-b border-edge-secondary pb-12 last:border-b-0"
                 >
                   <h4 className={`mb-4 ${chart.info.colorClass}`}>
                     {chart.info.label} ({chart.info.unit.trim()})
@@ -382,7 +378,7 @@ export const Dashboard: React.FC = () => {
               ))}
             </div>
           </Card>
-        </div>
+        </PageContainer>
       </section>
     </>
   )

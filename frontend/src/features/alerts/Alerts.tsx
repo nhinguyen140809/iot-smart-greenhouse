@@ -5,6 +5,7 @@ import Button from '@leafygreen-ui/button'
 import { Badge } from '@leafygreen-ui/badge'
 import { CardSkeleton } from '@leafygreen-ui/skeleton-loader'
 import { EmptyState } from '../../shared/components/ui/EmptyState'
+import { PageContainer, SectionHeader } from '../../shared/components/layout'
 import {
   getAlerts,
   resolveAlert,
@@ -19,9 +20,9 @@ const SEVERITY_BADGE = {
 } as const
 
 const SEVERITY_BORDER = {
-  critical: 'border-l-critical',
-  warning: 'border-l-warning',
-  info: 'border-l-info',
+  critical: 'border-l-edge-error',
+  warning: 'border-l-edge-warning',
+  info: 'border-l-edge-info',
 } as const
 
 export const Alerts: React.FC = () => {
@@ -56,29 +57,27 @@ export const Alerts: React.FC = () => {
   }
 
   return (
-    <section className="min-h-[80vh] bg-surface-2 py-16">
-      <div className="page-container">
-        <div className="mb-8 flex items-center justify-between border-b-2 border-surface-2 pb-4">
-          <div>
-            <h2 className="mb-1">System Notifications</h2>
-            <p className="text-sm text-content-2">
-              Real-time anomalies detected by the SmartAgri monitoring network
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            {summary && (
-              <Badge variant="green">{summary.open_count} ACTIVE</Badge>
-            )}
-            <Button
-              variant="default"
-              onClick={() => fetchAlerts(true)}
-              size="small"
-              leftGlyph={<RefreshCw size={14} />}
-            >
-              Refresh
-            </Button>
-          </div>
-        </div>
+    <section className="min-h-[80vh] bg-surface-secondary py-16">
+      <PageContainer>
+        <SectionHeader
+          title="System Notifications"
+          subtitle="Real-time anomalies detected by the SmartAgri monitoring network"
+          actions={
+            <>
+              {summary && (
+                <Badge variant="green">{summary.open_count} ACTIVE</Badge>
+              )}
+              <Button
+                variant="default"
+                onClick={() => fetchAlerts(true)}
+                size="small"
+                leftGlyph={<RefreshCw size={14} />}
+              >
+                Refresh
+              </Button>
+            </>
+          }
+        />
 
         {loading ? (
           <div className="flex flex-col gap-6">
@@ -101,7 +100,7 @@ export const Alerts: React.FC = () => {
                 className={`border-l-[6px] transition hover:translate-x-1 ${
                   SEVERITY_BORDER[
                     alert.severity as keyof typeof SEVERITY_BORDER
-                  ] ?? 'border-l-cool-gray'
+                  ] ?? 'border-l-edge-secondary'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -120,10 +119,10 @@ export const Alerts: React.FC = () => {
                     <h3 className="mb-1 text-lg">
                       {alert.metric_name} Anomaly Detected
                     </h3>
-                    <p className="text-[0.9375rem] text-content">
+                    <p className="text-[0.9375rem] text-content-primary">
                       {alert.message}
                     </p>
-                    <div className="mt-2 flex items-center gap-1 text-[10px] text-cool-gray">
+                    <div className="mt-2 flex items-center gap-1 text-[10px] text-content-secondary">
                       <Clock size={12} />
                       {new Date(alert.created_at).toLocaleString([], {
                         dateStyle: 'medium',
@@ -143,7 +142,7 @@ export const Alerts: React.FC = () => {
             ))}
           </div>
         )}
-      </div>
+      </PageContainer>
     </section>
   )
 }

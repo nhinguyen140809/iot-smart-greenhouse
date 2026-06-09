@@ -6,6 +6,7 @@ import Button from '@leafygreen-ui/button'
 import TextInput from '@leafygreen-ui/text-input'
 import { PasswordInput } from '@leafygreen-ui/password-input'
 import { Select, Option } from '@leafygreen-ui/select'
+import { TechLabel } from '../../shared/components/ui/TechLabel'
 import { register } from '../../services'
 
 export const Register: React.FC = () => {
@@ -49,15 +50,15 @@ export const Register: React.FC = () => {
     <div className="flex min-h-[calc(100vh-136px)] items-center justify-center bg-[radial-gradient(circle_at_top_right,rgba(0,237,100,0.05),transparent),radial-gradient(circle_at_bottom_left,rgba(0,108,250,0.05),transparent)]">
       <Card className="w-full max-w-[420px]">
         <div className="mb-8 text-center">
-          <p className="tech-label mb-2">System Access</p>
+          <TechLabel className="mb-2">System Access</TechLabel>
           <h2 className="text-[2rem]">Create Account</h2>
-          <p className="mt-1 text-sm text-content-2">
+          <p className="mt-1 text-sm text-content-secondary">
             Register to join the SmartAgri IoT Platform
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 rounded-md border-l-[3px] border-critical bg-critical/10 p-2.5 text-sm font-medium text-critical">
+          <div className="mb-6 rounded-md border-l-[3px] border-edge-error bg-surface-error p-2.5 text-sm font-medium text-content-error">
             {error}
           </div>
         )}
@@ -118,7 +119,7 @@ export const Register: React.FC = () => {
         </form>
 
         <div className="mt-8 text-center">
-          <p className="text-sm text-content-2">
+          <p className="text-sm text-content-secondary">
             Already have an account?{' '}
             <Link to="/login" className="font-bold text-mongo-green">
               Login here
