@@ -107,3 +107,19 @@
 .logoutBtn:hover {
   color: #ff6b6b;
 }
+
+.themeToggle {
+  background: none;
+  border: none;
+  color: var(--color-silver-teal);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: var(--radius-subtle);
+  transition: color 0.2s ease;
+}
+
+.themeToggle:hover {
+  color: var(--color-pure-white);
+}

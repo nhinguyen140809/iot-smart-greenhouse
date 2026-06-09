@@ -1,14 +1,16 @@
 import React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Leaf, LogOut, User as UserIcon } from 'lucide-react'
+import { Leaf, LogOut, Moon, Sun, User as UserIcon } from 'lucide-react'
 import styles from './Header.module.css'
 import { Button } from '../components'
+import { useTheme } from '../contexts/ThemeContext'
 import { logout, getCurrentUser } from '../services'
 
 export const Header: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const user = getCurrentUser()
+  const { isDark, toggleTheme } = useTheme()
 
   const handleLogout = () => {
     logout()
@@ -47,6 +49,13 @@ export const Header: React.FC = () => {
         </nav>
 
         <div className={styles.actions}>
+          <button
+            onClick={toggleTheme}
+            className={styles.themeToggle}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
           <Link to="/recommendations">
             <Button variant="primary" size="small">
               Recommendations
