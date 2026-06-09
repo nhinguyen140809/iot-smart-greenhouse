@@ -20,14 +20,14 @@ export function NotFoundPage({
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-2 text-content-2">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-secondary text-content-secondary">
         {icon}
       </div>
       <div className="flex flex-col gap-2">
-        <h1 className="font-serif text-6xl font-bold tracking-tight text-content">
+        <h1 className="font-serif text-6xl font-bold tracking-tight text-content-primary">
           404
         </h1>
-        <p className="max-w-sm text-base text-content-2">{message}</p>
+        <p className="max-w-sm text-base text-content-secondary">{message}</p>
       </div>
       {backLink && (
         <Button variant="primary" onClick={() => navigate(backLink.to)}>

@@ -15,11 +15,11 @@ export function EmptyState({ message, icon, action }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center">
       {icon && (
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-2 text-content-2">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-secondary text-content-secondary">
           {icon}
         </div>
       )}
-      <p className="max-w-xs text-sm text-content-2">{message}</p>
+      <p className="max-w-xs text-sm text-content-secondary">{message}</p>
       {action && (
         <Button variant="default" onClick={action.onClick}>
           {action.label}
