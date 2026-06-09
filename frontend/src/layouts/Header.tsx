@@ -1,25 +1,25 @@
-import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Leaf, LogOut, User as UserIcon } from 'lucide-react';
-import styles from './Header.module.css';
-import { Button } from '../components';
-import { logout, getCurrentUser } from '../services';
+import React from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Leaf, LogOut, User as UserIcon } from 'lucide-react'
+import styles from './Header.module.css'
+import { Button } from '../components'
+import { logout, getCurrentUser } from '../services'
 
 export const Header: React.FC = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const user = getCurrentUser();
+  const location = useLocation()
+  const navigate = useNavigate()
+  const user = getCurrentUser()
 
   const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+    logout()
+    navigate('/login')
+  }
 
   const navItems = [
     { label: 'Overview', path: '/' },
     { label: 'Alerts', path: '/alerts' },
     { label: 'Operations', path: '/operations' },
-  ];
+  ]
 
   return (
     <header className={styles.header}>
@@ -31,13 +31,13 @@ export const Header: React.FC = () => {
 
         <nav className={styles.nav}>
           {navItems.map((item) => (
-            <Link 
+            <Link
               key={item.path}
-              to={item.path} 
+              to={item.path}
               className={
-                (item.path === '/' && location.pathname === '/') || 
+                (item.path === '/' && location.pathname === '/') ||
                 (item.path !== '/' && location.pathname.startsWith(item.path))
-                  ? styles.active 
+                  ? styles.active
                   : ''
               }
             >
@@ -48,15 +48,17 @@ export const Header: React.FC = () => {
 
         <div className={styles.actions}>
           <Link to="/recommendations">
-            <Button variant="primary" size="small">Recommendations</Button>
+            <Button variant="primary" size="small">
+              Recommendations
+            </Button>
           </Link>
-          
+
           {user && (
             <div className={styles.userSection}>
               <UserIcon size={16} />
               <span className={styles.username}>{user.username}</span>
-              <button 
-                onClick={handleLogout} 
+              <button
+                onClick={handleLogout}
                 className={styles.logoutBtn}
                 title="Logout"
               >
@@ -67,5 +69,5 @@ export const Header: React.FC = () => {
         </div>
       </div>
     </header>
-  );
-};
+  )
+}

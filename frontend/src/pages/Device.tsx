@@ -1,8 +1,8 @@
-import React from 'react';
-import { Operations as OperationsFeature } from '../features/device/Operations';
+import React from 'react'
+import { Operations as OperationsFeature } from '../features/device/Operations'
 
 export const DevicePage: React.FC = () => {
-  return <OperationsFeature />;
-};
+  return <OperationsFeature />
+}
 
-export default DevicePage;
+export default DevicePage

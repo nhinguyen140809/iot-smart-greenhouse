@@ -1,23 +1,23 @@
-import { useEffect } from 'react';
-import { useRoutes, useNavigate } from 'react-router-dom';
-import { routes } from './routes';
+import { useEffect } from 'react'
+import { useRoutes, useNavigate } from 'react-router-dom'
+import { routes } from './routes'
 
 function App() {
-  const element = useRoutes(routes);
-  const navigate = useNavigate();
+  const element = useRoutes(routes)
+  const navigate = useNavigate()
 
   useEffect(() => {
     const handleAuthError = () => {
-      navigate('/login');
-    };
+      navigate('/login')
+    }
 
-    window.addEventListener('auth_error', handleAuthError);
+    window.addEventListener('auth_error', handleAuthError)
     return () => {
-      window.removeEventListener('auth_error', handleAuthError);
-    };
-  }, [navigate]);
+      window.removeEventListener('auth_error', handleAuthError)
+    }
+  }, [navigate])
 
-  return element;
+  return element
 }
 
-export default App;
+export default App

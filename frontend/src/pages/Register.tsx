@@ -1,8 +1,8 @@
-import React from 'react';
-import { Register as RegisterFeature } from '../features/auth/Register';
+import React from 'react'
+import { Register as RegisterFeature } from '../features/auth/Register'
 
 export const RegisterPage: React.FC = () => {
-  return <RegisterFeature />;
-};
+  return <RegisterFeature />
+}
 
-export default RegisterPage;
+export default RegisterPage

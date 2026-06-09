@@ -1,8 +1,8 @@
-import React from 'react';
-import { Dashboard as DashboardFeature } from '../features/dashboard/Dashboard';
+import React from 'react'
+import { Dashboard as DashboardFeature } from '../features/dashboard/Dashboard'
 
 export const DashboardPage: React.FC = () => {
-  return <DashboardFeature />;
-};
+  return <DashboardFeature />
+}
 
-export default DashboardPage;
+export default DashboardPage

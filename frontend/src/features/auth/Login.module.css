@@ -3,8 +3,9 @@
   justify-content: center;
   align-items: center;
   min-height: calc(100vh - 72px - 64px); /* Subtract header and footer */
-  background: radial-gradient(circle at top right, rgba(0, 237, 100, 0.05), transparent),
-              radial-gradient(circle at bottom left, rgba(0, 108, 250, 0.05), transparent);
+  background:
+    radial-gradient(circle at top right, rgba(0, 237, 100, 0.05), transparent),
+    radial-gradient(circle at bottom left, rgba(0, 108, 250, 0.05), transparent);
 }
 
 .loginCard {
@@ -28,7 +29,8 @@
   letter-spacing: 0.1em;
 }
 
-.formGroup input, .formGroup select {
+.formGroup input,
+.formGroup select {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid var(--border-color);
@@ -39,7 +41,8 @@
   color: var(--color-forest-black);
 }
 
-.formGroup input:focus, .formGroup select:focus {
+.formGroup input:focus,
+.formGroup select:focus {
   outline: none;
   border-color: var(--color-mongo-green);
   background-color: var(--color-pure-white);

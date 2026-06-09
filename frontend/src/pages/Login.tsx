@@ -1,8 +1,8 @@
-import React from 'react';
-import { Login as LoginFeature } from '../features/auth/Login';
+import React from 'react'
+import { Login as LoginFeature } from '../features/auth/Login'
 
 export const LoginPage: React.FC = () => {
-  return <LoginFeature />;
-};
+  return <LoginFeature />
+}
 
-export default LoginPage;
+export default LoginPage

@@ -1,8 +1,8 @@
-import React from 'react';
-import { Alerts as AlertsFeature } from '../features/alerts/Alerts';
+import React from 'react'
+import { Alerts as AlertsFeature } from '../features/alerts/Alerts'
 
 export const AlertsPage: React.FC = () => {
-  return <AlertsFeature />;
-};
+  return <AlertsFeature />
+}
 
-export default AlertsPage;
+export default AlertsPage

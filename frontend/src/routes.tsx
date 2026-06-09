@@ -1,15 +1,22 @@
-import React from 'react';
-import { Navigate } from 'react-router-dom';
-import { AppLayout } from './layouts';
-import { DashboardPage, AlertsPage, DevicePage, RecommendationsPage, LoginPage, RegisterPage } from './pages';
-import { isAuthenticated } from './services';
+import React from 'react'
+import { Navigate } from 'react-router-dom'
+import { AppLayout } from './layouts'
+import {
+  DashboardPage,
+  AlertsPage,
+  DevicePage,
+  RecommendationsPage,
+  LoginPage,
+  RegisterPage,
+} from './pages'
+import { isAuthenticated } from './services'
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (!isAuthenticated()) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace />
   }
-  return <>{children}</>;
-};
+  return <>{children}</>
+}
 
 export const routes = [
   {
@@ -30,7 +37,6 @@ export const routes = [
     children: [
       // ...
       {
-
         index: true,
         element: <DashboardPage />,
       },
@@ -52,4 +58,4 @@ export const routes = [
     path: '*',
     element: <Navigate to="/" replace />,
   },
-];
+]

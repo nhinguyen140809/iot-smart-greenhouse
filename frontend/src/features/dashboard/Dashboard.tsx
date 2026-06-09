@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from 'react'
 import {
   LineChart,
   Line,
@@ -7,49 +7,49 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-} from "recharts";
-import { Card, Button } from "../../components";
+} from 'recharts'
+import { Card, Button } from '../../components'
 import {
   getLatestTelemetry,
   getTelemetryHistory,
   type TelemetryReading,
   type TelemetryHistory,
-} from "../../services";
-import styles from "./Dashboard.module.css";
+} from '../../services'
+import styles from './Dashboard.module.css'
 
 export const Dashboard: React.FC = () => {
-  const [readings, setReadings] = useState<TelemetryReading[]>([]);
-  const [history, setHistory] = useState<TelemetryHistory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [historyLoading, setHistoryLoading] = useState(false);
+  const [readings, setReadings] = useState<TelemetryReading[]>([])
+  const [history, setHistory] = useState<TelemetryHistory[]>([])
+  const [loading, setLoading] = useState(true)
+  const [historyLoading, setHistoryLoading] = useState(false)
 
   // Filters
-  const [userId, _setUserId] = useState<string>("");
+  const [userId, _setUserId] = useState<string>('')
   const [start, setStart] = useState<string>(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 60);
-    return d.toISOString().slice(0, 16); // format for datetime-local
-  });
+    const d = new Date()
+    d.setDate(d.getDate() - 60)
+    return d.toISOString().slice(0, 16) // format for datetime-local
+  })
   const [end, setEnd] = useState<string>(() =>
-    new Date().toISOString().slice(0, 16),
-  );
-  const [aggregate, setAggregate] = useState<string>("hour");
+    new Date().toISOString().slice(0, 16)
+  )
+  const [aggregate, setAggregate] = useState<string>('hour')
 
   const fetchLatest = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setLoading(true);
+    if (isRefresh) setLoading(true)
     try {
-      const data = await getLatestTelemetry();
-      setReadings(data || []);
+      const data = await getLatestTelemetry()
+      setReadings(data || [])
     } catch (error) {
-      console.error("Failed to fetch latest telemetry", error);
+      console.error('Failed to fetch latest telemetry', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, []);
+  }, [])
 
   const fetchHistory = useCallback(
     async (isRefresh = false) => {
-      if (isRefresh) setHistoryLoading(true);
+      if (isRefresh) setHistoryLoading(true)
       try {
         // Fetch all metrics by not passing metric filter
         const data = await getTelemetryHistory({
@@ -57,24 +57,24 @@ export const Dashboard: React.FC = () => {
           start: start || undefined,
           end: end || undefined,
           aggregate,
-        });
-        setHistory(data || []);
+        })
+        setHistory(data || [])
       } catch (error) {
-        console.error("Failed to fetch history", error);
+        console.error('Failed to fetch history', error)
       } finally {
-        setHistoryLoading(false);
+        setHistoryLoading(false)
       }
     },
-    [userId, start, end, aggregate],
-  );
+    [userId, start, end, aggregate]
+  )
 
   useEffect(() => {
-    fetchLatest();
-  }, [fetchLatest]);
+    fetchLatest()
+  }, [fetchLatest])
 
   useEffect(() => {
-    fetchHistory();
-  }, [fetchHistory]);
+    fetchHistory()
+  }, [fetchHistory])
 
   const groupDataByMetric = useCallback(
     (metricName: string) => {
@@ -82,10 +82,10 @@ export const Dashboard: React.FC = () => {
         .filter((h) => h.metric_name === metricName)
         .map((h) => ({
           time: new Date(h.recorded_at).toLocaleString([], {
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
           }),
           value: Number(h.value).toFixed(1),
           recorded_at: h.recorded_at,
@@ -93,37 +93,37 @@ export const Dashboard: React.FC = () => {
         .sort(
           (a, b) =>
             new Date(a.recorded_at).getTime() -
-            new Date(b.recorded_at).getTime(),
-        );
+            new Date(b.recorded_at).getTime()
+        )
     },
-    [history],
-  );
+    [history]
+  )
 
   const tempData = useMemo(
-    () => groupDataByMetric("Temperature"),
-    [groupDataByMetric],
-  );
+    () => groupDataByMetric('Temperature'),
+    [groupDataByMetric]
+  )
   const humidData = useMemo(
-    () => groupDataByMetric("Humidity"),
-    [groupDataByMetric],
-  );
+    () => groupDataByMetric('Humidity'),
+    [groupDataByMetric]
+  )
   const lightData = useMemo(
-    () => groupDataByMetric("Light"),
-    [groupDataByMetric],
-  );
+    () => groupDataByMetric('Light'),
+    [groupDataByMetric]
+  )
 
   const getMetricInfo = useCallback((metricId: string) => {
     switch (metricId) {
-      case "0":
-        return { label: "Temperature", unit: "°C", color: "#ff6b6b" };
-      case "1":
-        return { label: "Humidity", unit: "%", color: "#4dabf7" };
-      case "2":
-        return { label: "Light", unit: " lux", color: "#fcc419" };
+      case '0':
+        return { label: 'Temperature', unit: '°C', color: '#ff6b6b' }
+      case '1':
+        return { label: 'Humidity', unit: '%', color: '#4dabf7' }
+      case '2':
+        return { label: 'Light', unit: ' lux', color: '#fcc419' }
       default:
-        return { label: "Metric", unit: "", color: "var(--color-mongo-green)" };
+        return { label: 'Metric', unit: '', color: 'var(--color-mongo-green)' }
     }
-  }, []);
+  }, [])
 
   return (
     <>
@@ -132,17 +132,17 @@ export const Dashboard: React.FC = () => {
           <p className="tech-label">REAL-TIME MONITORING</p>
           <h1
             style={{
-              marginTop: "var(--space-1)",
-              color: "var(--color-mongo-green)",
+              marginTop: 'var(--space-1)',
+              color: 'var(--color-mongo-green)',
             }}
           >
             Dashboard
           </h1>
           <p
             style={{
-              fontSize: "var(--font-size-body-large)",
-              color: "var(--color-silver-teal)",
-              maxWidth: "600px",
+              fontSize: 'var(--font-size-body-large)',
+              color: 'var(--color-silver-teal)',
+              maxWidth: '600px',
             }}
           >
             Monitor your agricultural sensor networks with high precision and
@@ -153,7 +153,7 @@ export const Dashboard: React.FC = () => {
 
       <section
         className="section-light"
-        style={{ backgroundColor: "var(--bg-secondary)" }}
+        style={{ backgroundColor: 'var(--bg-secondary)' }}
       >
         <div className="container">
           {/* ... KPI Grid ... */}
@@ -172,68 +172,68 @@ export const Dashboard: React.FC = () => {
             ) : (
               readings.map((reading, idx) => {
                 const info = getMetricInfo(
-                  reading.metric_name.toLowerCase().includes("temp")
-                    ? "0"
-                    : reading.metric_name.toLowerCase().includes("humid")
-                      ? "1"
-                      : "2",
-                );
+                  reading.metric_name.toLowerCase().includes('temp')
+                    ? '0'
+                    : reading.metric_name.toLowerCase().includes('humid')
+                      ? '1'
+                      : '2'
+                )
                 return (
                   <Card key={idx} elevation="subtle" padding="standard">
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "var(--space-2)",
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 'var(--space-2)',
                       }}
                     >
                       <p className="tech-label">{reading.device_code}</p>
                       <div
                         style={{
-                          width: "10px",
-                          height: "10px",
-                          borderRadius: "50%",
-                          backgroundColor: "var(--color-mongo-green)",
-                          boxShadow: "0 0 10px var(--color-mongo-green)",
-                          animation: "pulse 2s infinite",
+                          width: '10px',
+                          height: '10px',
+                          borderRadius: '50%',
+                          backgroundColor: 'var(--color-mongo-green)',
+                          boxShadow: '0 0 10px var(--color-mongo-green)',
+                          animation: 'pulse 2s infinite',
                         }}
                       />
                     </div>
                     <h3
                       style={{
-                        color: "var(--text-secondary)",
-                        fontSize: "var(--font-size-caption)",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
+                        color: 'var(--text-secondary)',
+                        fontSize: 'var(--font-size-caption)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
                       }}
                     >
                       {reading.metric_name}
                     </h3>
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "baseline",
-                        gap: "6px",
-                        margin: "var(--space-1) 0",
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        gap: '6px',
+                        margin: 'var(--space-1) 0',
                       }}
                     >
                       <span
                         style={{
-                          fontSize: "var(--font-size-sub-hero)",
-                          fontWeight: "800",
+                          fontSize: 'var(--font-size-sub-hero)',
+                          fontWeight: '800',
                           lineHeight: 1,
-                          letterSpacing: "-0.04em",
-                          color: "var(--text-primary)",
+                          letterSpacing: '-0.04em',
+                          color: 'var(--text-primary)',
                         }}
                       >
                         {reading.value}
                       </span>
                       <span
                         style={{
-                          fontSize: "var(--font-size-h2)",
-                          color: "var(--text-secondary)",
-                          fontWeight: "600",
+                          fontSize: 'var(--font-size-h2)',
+                          color: 'var(--text-secondary)',
+                          fontWeight: '600',
                         }}
                       >
                         {info.unit}
@@ -241,37 +241,37 @@ export const Dashboard: React.FC = () => {
                     </div>
                     <div
                       style={{
-                        marginTop: "var(--space-2)",
-                        paddingTop: "var(--space-1)",
-                        borderTop: "1px solid var(--border-color)",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
+                        marginTop: 'var(--space-2)',
+                        paddingTop: 'var(--space-1)',
+                        borderTop: '1px solid var(--border-color)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                       }}
                     >
                       <span
                         style={{
-                          fontSize: "10px",
-                          color: "var(--color-cool-gray)",
-                          fontWeight: "500",
+                          fontSize: '10px',
+                          color: 'var(--color-cool-gray)',
+                          fontWeight: '500',
                         }}
                       >
                         LIVE DATA
                       </span>
                       <span
                         style={{
-                          fontSize: "10px",
-                          color: "var(--color-cool-gray)",
+                          fontSize: '10px',
+                          color: 'var(--color-cool-gray)',
                         }}
                       >
                         {new Date(reading.recorded_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
+                          hour: '2-digit',
+                          minute: '2-digit',
                         })}
                       </span>
                     </div>
                   </Card>
-                );
+                )
               })
             )}
           </div>
@@ -279,11 +279,11 @@ export const Dashboard: React.FC = () => {
           <Card padding="large" className={styles.analyticsCard}>
             <div className={styles.analyticsHeader}>
               <div>
-                <h2 style={{ marginBottom: "4px" }}>Analytics History</h2>
+                <h2 style={{ marginBottom: '4px' }}>Analytics History</h2>
                 <p
                   style={{
-                    color: "var(--text-secondary)",
-                    fontSize: "var(--font-size-caption)",
+                    color: 'var(--text-secondary)',
+                    fontSize: 'var(--font-size-caption)',
                   }}
                 >
                   Visualize trends and patterns over time
@@ -329,8 +329,8 @@ export const Dashboard: React.FC = () => {
                     variant="outlined"
                     className={styles.actionButton}
                     onClick={() => {
-                      fetchLatest(true);
-                      fetchHistory(true);
+                      fetchLatest(true)
+                      fetchHistory(true)
                     }}
                   >
                     Refresh
@@ -342,10 +342,10 @@ export const Dashboard: React.FC = () => {
                     onClick={() => {
                       const baseUrl =
                         import.meta.env.VITE_API_URL ||
-                        "http://localhost:4000/api/v1";
-                      const token = localStorage.getItem("auth_token");
-                      const url = `${baseUrl}/export/csv?start=${start}&end=${end}&aggregate=${aggregate}${token ? `&token=${token}` : ""}`;
-                      window.open(url, "_blank");
+                        'http://localhost:4000/api/v1'
+                      const token = localStorage.getItem('auth_token')
+                      const url = `${baseUrl}/export/csv?start=${start}&end=${end}&aggregate=${aggregate}${token ? `&token=${token}` : ''}`
+                      window.open(url, '_blank')
                     }}
                   >
                     Export CSV
@@ -356,14 +356,14 @@ export const Dashboard: React.FC = () => {
 
             <div className={styles.chartsGrid}>
               {[
-                { data: tempData, info: getMetricInfo("0") },
-                { data: humidData, info: getMetricInfo("1") },
-                { data: lightData, info: getMetricInfo("2") },
+                { data: tempData, info: getMetricInfo('0') },
+                { data: humidData, info: getMetricInfo('1') },
+                { data: lightData, info: getMetricInfo('2') },
               ].map((chart, index) => (
                 <div key={index} className={styles.chartSection}>
                   <h4
                     style={{
-                      marginBottom: "var(--space-2)",
+                      marginBottom: 'var(--space-2)',
                       color: chart.info.color,
                     }}
                   >
@@ -373,29 +373,29 @@ export const Dashboard: React.FC = () => {
                     {historyLoading ? (
                       <div
                         style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "100%",
-                          gap: "var(--space-2)",
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          height: '100%',
+                          gap: 'var(--space-2)',
                         }}
                       >
                         <div className="spinner" />
-                        <p style={{ color: "var(--text-secondary)" }}>
+                        <p style={{ color: 'var(--text-secondary)' }}>
                           Loading history data...
                         </p>
                       </div>
                     ) : chart.data.length === 0 ? (
                       <div
                         style={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "100%",
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          height: '100%',
                         }}
                       >
-                        <p style={{ color: "var(--text-secondary)" }}>
+                        <p style={{ color: 'var(--text-secondary)' }}>
                           No data found.
                         </p>
                       </div>
@@ -414,30 +414,30 @@ export const Dashboard: React.FC = () => {
                             dataKey="time"
                             tick={{
                               fontSize: 10,
-                              fill: "var(--color-cool-gray)",
+                              fill: 'var(--color-cool-gray)',
                             }}
-                            axisLine={{ stroke: "var(--color-border)" }}
+                            axisLine={{ stroke: 'var(--color-border)' }}
                             tickLine={false}
                             minTickGap={30}
                           />
                           <YAxis
                             tick={{
                               fontSize: 10,
-                              fill: "var(--color-cool-gray)",
+                              fill: 'var(--color-cool-gray)',
                             }}
                             axisLine={false}
                             tickLine={false}
-                            domain={["auto", "auto"]}
+                            domain={['auto', 'auto']}
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "var(--color-pure-white)",
-                              border: "none",
-                              borderRadius: "8px",
-                              boxShadow: "var(--shadow-standard)",
-                              fontSize: "12px",
+                              backgroundColor: 'var(--color-pure-white)',
+                              border: 'none',
+                              borderRadius: '8px',
+                              boxShadow: 'var(--shadow-standard)',
+                              fontSize: '12px',
                             }}
-                            itemStyle={{ fontWeight: "600" }}
+                            itemStyle={{ fontWeight: '600' }}
                           />
                           <Line
                             type="monotone"
@@ -463,5 +463,5 @@ export const Dashboard: React.FC = () => {
         </div>
       </section>
     </>
-  );
-};
+  )
+}
