@@ -1,5 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap');
 @import 'tailwindcss';
-@import './theme.css';
+@import './lg-tokens.css';
 
 /* MongoDB brand fonts (LeafyGreen typography renders with Euclid Circular A).
    Value Serif is used only for hero/display headings; Source Code Pro for
@@ -28,44 +29,15 @@
   font-display: swap;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap');
-
 /*
- * Project design tokens. Radius, font-size, spacing and shadow use Tailwind's
- * built-in size scale (sm/md/lg/xl…), which already lines up with LeafyGreen's
- * `@leafygreen-ui/tokens` borderRadius values (sm 4 · lg 8 · xl 12 · 2xl 16).
- * Only brand colors, theme-aware semantics and the three font families are
- * defined here — everything else comes from Tailwind / LeafyGreen defaults.
+ * All colors come from @leafygreen-ui via codegen — see lg-tokens.css
+ * (semantic surface/content/edge/icon tokens that flip light/dark, plus the
+ * fixed brand colors forest-black/mongo-green/dark-green/teal-gray/silver-teal
+ * sourced from @leafygreen-ui/palette). Radius, font-size and shadow use
+ * Tailwind's built-in size scale, which already matches LeafyGreen's
+ * borderRadius (sm 4 · lg 8 · xl 12 · 2xl 16). Only fonts are declared here.
  */
 @theme {
-  /* Brand colors (mirror @leafygreen-ui/palette — single source of truth) */
-  --color-forest-black: #001e2b;
-  --color-mongo-green: #00ed64;
-  --color-dark-green: #00684a;
-  --color-success-green: #00a35c;
-  --color-action-blue: #016bf8;
-  --color-hover-blue: #3860be;
-  --color-teal-active: #1eaedb;
-  --color-deep-teal: #1c2d38;
-  --color-teal-gray: #3d4f58;
-  --color-cool-gray: #5c6c75;
-  --color-silver-teal: #b8c4c2;
-  --color-light-input: #f4f6f5;
-  --color-pure-white: #ffffff;
-  --color-border: #e8edeb;
-
-  /* Status hues (LeafyGreen palette) */
-  --color-critical: #db3030;
-  --color-warning: #ffc010;
-  --color-info: #016bf8;
-
-  /* Semantic, theme-aware (resolve against :root / .theme-dark in theme.css) */
-  --color-surface: var(--bg-primary);
-  --color-surface-2: var(--bg-secondary);
-  --color-content: var(--text-primary);
-  --color-content-2: var(--text-secondary);
-  --color-edge: var(--border-color);
-
   /* Font families (override Tailwind's sans/serif/mono) */
   --font-sans: 'Euclid Circular A', 'Inter', system-ui, sans-serif;
   --font-serif: 'MongoDB Value Serif', Georgia, 'Times New Roman', serif;
@@ -78,8 +50,8 @@
     font-family: var(--font-sans);
     font-weight: 400;
     line-height: 1.6;
-    color: var(--color-content);
-    background-color: var(--color-surface);
+    color: var(--color-content-primary);
+    background-color: var(--color-surface-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -92,7 +64,7 @@
   h6 {
     font-family: var(--font-sans);
     font-weight: 600;
-    color: var(--color-content);
+    color: var(--color-content-primary);
     letter-spacing: -0.02em;
   }
 
@@ -106,43 +78,24 @@
   }
 
   a {
-    color: var(--color-action-blue);
+    color: var(--color-content-link);
     text-decoration: none;
     transition: color 0.2s ease;
   }
   a:hover {
-    color: var(--color-hover-blue);
+    color: color-mix(in oklab, var(--color-content-link), black 18%);
   }
 }
 
-/* Centered page-width wrapper */
-@utility page-container {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 1200px;
-  padding-inline: 1.5rem;
-}
-
-/* Monospace uppercase technical label ("database field" aesthetic) */
-@utility tech-label {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 600;
-  color: var(--color-dark-green);
-  background-color: color-mix(in srgb, var(--color-dark-green) 5%, transparent);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-}
-
-/* Glowing "live" pulse for the realtime indicator dot */
-@utility pulse-dot {
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
+/*
+ * Layout/atom styling now lives in React components, not utilities:
+ *   page-container → <PageContainer>   (shared/components/layout)
+ *   tech-label     → <TechLabel>       (shared/components/ui)
+ *   pulse-dot      → <PulseDot>         (shared/components/ui, uses pulse-glow)
+ * Only the keyframes the animation needs remain here (named pulse-glow to avoid
+ * clashing with Tailwind's built-in `pulse`).
+ */
+@keyframes pulse-glow {
   0% {
     transform: scale(0.95);
     box-shadow: 0 0 0 0 rgba(0, 237, 100, 0.7);
