@@ -13,24 +13,17 @@ interface EmptyStateProps {
 
 export function EmptyState({ message, icon, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-16 px-4 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center">
       {icon && (
-        <div
-          className="flex items-center justify-center w-14 h-14 rounded-full"
-          style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
-        >
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-2 text-content-2">
           {icon}
         </div>
       )}
-      <p className="text-sm max-w-xs" style={{ color: 'var(--text-secondary)' }}>
-        {message}
-      </p>
+      <p className="max-w-xs text-sm text-content-2">{message}</p>
       {action && (
-        <div className="mt-1">
-          <Button variant="default" onClick={action.onClick}>
-            {action.label}
-          </Button>
-        </div>
+        <Button variant="default" onClick={action.onClick}>
+          {action.label}
+        </Button>
       )}
     </div>
   )

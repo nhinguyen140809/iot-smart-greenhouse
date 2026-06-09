@@ -1,11 +1,29 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { Sparkles, RefreshCw, Zap, CheckCircle } from 'lucide-react'
-import { Card, Button } from '../../components'
+import { Card } from '@leafygreen-ui/card'
+import Button from '@leafygreen-ui/button'
+import { ParagraphSkeleton } from '@leafygreen-ui/skeleton-loader'
+import { EmptyState } from '../../shared/components/ui/EmptyState'
 import {
   getLatestRecommendation,
   refreshRecommendation,
   type Recommendation,
 } from '../../services'
+
+const STEPS = [
+  {
+    title: '1. Data Collection',
+    body: 'We aggregate live telemetry from all connected sensors across your facility.',
+  },
+  {
+    title: '2. Pattern Analysis',
+    body: 'Our algorithms compare current readings against ideal growth thresholds.',
+  },
+  {
+    title: '3. Actionable Insights',
+    body: 'Receive direct advice on how to adjust your hardware to maximize yield.',
+  },
+]
 
 export const Recommendations: React.FC = () => {
   const [recommendation, setRecommendation] = useState<Recommendation | null>(
@@ -53,122 +71,58 @@ export const Recommendations: React.FC = () => {
   }
 
   return (
-    <section
-      className="section-light"
-      style={{ minHeight: '80vh', backgroundColor: 'var(--bg-secondary)' }}
-    >
-      <div className="container">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: 'var(--space-4)',
-            borderBottom: '2px solid rgba(0, 0, 0, 0.05)',
-            paddingBottom: 'var(--space-2)',
-          }}
-        >
+    <section className="min-h-[80vh] bg-surface-2 py-16">
+      <div className="page-container">
+        <div className="mb-8 flex items-end justify-between border-b-2 border-black/5 pb-4">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles size={24} color="var(--color-mongo-green)" />
-              <h2 style={{ margin: 0 }}>Smart Recommendations</h2>
+            <div className="flex items-center gap-2">
+              <Sparkles size={24} className="text-mongo-green" />
+              <h2 className="m-0">Smart Recommendations</h2>
             </div>
-            <p
-              style={{
-                color: 'var(--text-secondary)',
-                fontSize: 'var(--font-size-caption)',
-                marginTop: '4px',
-              }}
-            >
+            <p className="mt-1 text-sm text-content-2">
               AI-driven insights based on real-time sensor data and historical
               trends
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          <div className="flex gap-4">
             <Button
-              variant="outlined"
+              variant="default"
               onClick={() => fetchRecommendation(true)}
               size="small"
-              style={{ display: 'flex', gap: '4px' }}
+              leftGlyph={<RefreshCw size={14} />}
             >
-              <RefreshCw size={14} /> Sync
+              Sync
             </Button>
             <Button
               variant="primary"
               onClick={handleRefresh}
               size="small"
-              style={{ display: 'flex', gap: '4px' }}
+              leftGlyph={<Zap size={14} />}
             >
-              <Zap size={14} /> New Insight
+              New Insight
             </Button>
           </div>
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 'var(--space-10)' }}>
-            <p>Analyzing system telemetry...</p>
-          </div>
+          <Card>
+            <ParagraphSkeleton />
+          </Card>
         ) : recommendation ? (
-          <Card
-            padding="large"
-            elevation="standard"
-            style={{ borderTop: '4px solid var(--color-mongo-green)' }}
-          >
-            <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
-              <div
-                style={{
-                  flexShrink: 0,
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '12px',
-                  background: 'rgba(0, 237, 100, 0.1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Sparkles color="var(--color-mongo-green)" size={24} />
+          <Card className="border-t-4 border-t-mongo-green">
+            <div className="flex gap-6">
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-mongo-green/10">
+                <Sparkles size={24} className="text-mongo-green" />
               </div>
-              <div style={{ flex: 1 }}>
-                <p
-                  className="tech-label"
-                  style={{
-                    marginBottom: 'var(--space-1)',
-                    display: 'inline-block',
-                  }}
-                >
-                  INTELLIGENT ANALYSIS
-                </p>
-                <h3
-                  style={{
-                    margin: '0 0 12px 0',
-                    fontSize: 'var(--font-size-h2)',
-                  }}
-                >
+              <div className="flex-1">
+                <p className="tech-label mb-2">Intelligent Analysis</p>
+                <h3 className="mb-3 text-xl">
                   Recommendation for Optimization
                 </h3>
-                <p
-                  style={{
-                    fontSize: 'var(--font-size-body-large)',
-                    lineHeight: '1.6',
-                    color: 'var(--text-primary)',
-                    marginBottom: 'var(--space-3)',
-                  }}
-                >
+                <p className="mb-6 text-lg leading-relaxed text-content">
                   {recommendation.message}
                 </p>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-1)',
-                    color: 'var(--color-cool-gray)',
-                    fontSize: '10px',
-                    fontWeight: '600',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                  }}
-                >
+                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.05em] text-cool-gray">
                   <span>Generated by SmartAgri AI</span>
                   <span>•</span>
                   <span>
@@ -182,102 +136,28 @@ export const Recommendations: React.FC = () => {
             </div>
           </Card>
         ) : (
-          <Card
-            elevation="subtle"
-            padding="large"
-            style={{ textAlign: 'center' }}
-          >
-            <div style={{ marginBottom: 'var(--space-2)' }}>
-              <CheckCircle
-                size={48}
-                color="var(--color-mongo-green)"
-                style={{ opacity: 0.5 }}
-              />
-            </div>
-            <h3 style={{ margin: '0 0 8px 0' }}>System Fully Optimized</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>
-              Everything is running perfectly. No new recommendations needed at
-              this time.
-            </p>
-          </Card>
+          <EmptyState
+            icon={
+              <CheckCircle size={32} className="text-mongo-green opacity-60" />
+            }
+            message="System fully optimized — everything is running perfectly. No new recommendations needed at this time."
+          />
         )}
 
-        <div style={{ marginTop: 'var(--space-8)' }}>
-          <h3
-            style={{
-              fontSize: 'var(--font-size-body)',
-              color: 'var(--color-cool-gray)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              marginBottom: 'var(--space-3)',
-            }}
-          >
+        <div className="mt-16">
+          <h3 className="mb-6 text-base uppercase tracking-[0.1em] text-cool-gray">
             How it works
           </h3>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-              gap: 'var(--space-3)',
-            }}
-          >
-            <Card
-              elevation="none"
-              padding="standard"
-              style={{
-                background: 'transparent',
-                border: '1px dashed var(--border-color)',
-              }}
-            >
-              <h4 style={{ margin: '0 0 8px 0' }}>1. Data Collection</h4>
-              <p
-                style={{
-                  fontSize: 'var(--font-size-caption)',
-                  color: 'var(--text-secondary)',
-                }}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6">
+            {STEPS.map((step) => (
+              <Card
+                key={step.title}
+                className="border border-dashed border-edge bg-transparent shadow-none"
               >
-                We aggregate live telemetry from all connected sensors across
-                your facility.
-              </p>
-            </Card>
-            <Card
-              elevation="none"
-              padding="standard"
-              style={{
-                background: 'transparent',
-                border: '1px dashed var(--border-color)',
-              }}
-            >
-              <h4 style={{ margin: '0 0 8px 0' }}>2. Pattern Analysis</h4>
-              <p
-                style={{
-                  fontSize: 'var(--font-size-caption)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                Our algorithms compare current readings against ideal growth
-                thresholds.
-              </p>
-            </Card>
-            <Card
-              elevation="none"
-              padding="standard"
-              style={{
-                background: 'transparent',
-                border: '1px dashed var(--border-color)',
-              }}
-            >
-              <h4 style={{ margin: '0 0 8px 0' }}>3. Actionable Insights</h4>
-              <p
-                style={{
-                  fontSize: 'var(--font-size-caption)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                Receive direct advice on how to adjust your hardware to maximize
-                yield.
-              </p>
-            </Card>
+                <h4 className="mb-2">{step.title}</h4>
+                <p className="text-sm text-content-2">{step.body}</p>
+              </Card>
+            ))}
           </div>
         </div>
       </div>

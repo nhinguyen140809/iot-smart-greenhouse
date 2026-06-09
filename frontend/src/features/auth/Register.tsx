@@ -1,9 +1,12 @@
 import axios from 'axios'
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Card, Button } from '../../components'
+import { Card } from '@leafygreen-ui/card'
+import Button from '@leafygreen-ui/button'
+import TextInput from '@leafygreen-ui/text-input'
+import { PasswordInput } from '@leafygreen-ui/password-input'
+import { Select, Option } from '@leafygreen-ui/select'
 import { register } from '../../services'
-import styles from './Login.module.css'
 
 export const Register: React.FC = () => {
   const [username, setUsername] = useState('')
@@ -43,34 +46,26 @@ export const Register: React.FC = () => {
   }
 
   return (
-    <div className={styles.loginContainer}>
-      <Card className={styles.loginCard} elevation="standard" padding="large">
-        <div style={{ textAlign: 'center', marginBottom: 'var(--space-4)' }}>
-          <p className="tech-label" style={{ marginBottom: 'var(--space-1)' }}>
-            System Access
-          </p>
-          <h2 style={{ fontSize: 'var(--font-size-h1)', margin: 0 }}>
-            Create Account
-          </h2>
-          <p
-            style={{
-              color: 'var(--text-secondary)',
-              fontSize: 'var(--font-size-caption)',
-              marginTop: '4px',
-            }}
-          >
+    <div className="flex min-h-[calc(100vh-136px)] items-center justify-center bg-[radial-gradient(circle_at_top_right,rgba(0,237,100,0.05),transparent),radial-gradient(circle_at_bottom_left,rgba(0,108,250,0.05),transparent)]">
+      <Card className="w-full max-w-[420px]">
+        <div className="mb-8 text-center">
+          <p className="tech-label mb-2">System Access</p>
+          <h2 className="text-[2rem]">Create Account</h2>
+          <p className="mt-1 text-sm text-content-2">
             Register to join the SmartAgri IoT Platform
           </p>
         </div>
 
-        {error && <div className={styles.error}>{error}</div>}
+        {error && (
+          <div className="mb-6 rounded-md border-l-[3px] border-critical bg-critical/10 p-2.5 text-sm font-medium text-critical">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
-          <div className={styles.formGroup}>
-            <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
+          <div className="mb-6">
+            <TextInput
+              label="Username"
               placeholder="Pick a username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -78,61 +73,54 @@ export const Register: React.FC = () => {
             />
           </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="••••••••"
+          <div className="mb-6">
+            <PasswordInput
+              label="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="confirmPassword">Confirm Password</label>
-            <input
-              type="password"
-              id="confirmPassword"
-              placeholder="••••••••"
+          <div className="mb-6">
+            <PasswordInput
+              label="Confirm Password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
           </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="role">Account Type</label>
-            <select
-              id="role"
+          <div className="mb-6">
+            <Select
+              className="[&_button]:w-full"
+              label="Account Type"
               value={role}
-              onChange={(e) => setRole(e.target.value as 'admin' | 'viewer')}
+              onChange={(value) => setRole(value as 'admin' | 'viewer')}
+              allowDeselect={false}
             >
-              <option value="viewer">Viewer (Read Only)</option>
-              <option value="admin">Administrator (Full Access)</option>
-            </select>
+              <Option value="viewer">Viewer (Read Only)</Option>
+              <Option value="admin">Administrator (Full Access)</Option>
+            </Select>
           </div>
 
-          <div style={{ marginTop: 'var(--space-4)' }}>
-            <Button type="submit" fullWidth disabled={loading} size="large">
+          <div className="mt-8">
+            <Button
+              type="submit"
+              variant="primary"
+              size="large"
+              disabled={loading}
+              className="w-full"
+            >
               {loading ? 'Creating Account...' : 'Register Account'}
             </Button>
           </div>
         </form>
 
-        <div style={{ marginTop: 'var(--space-4)', textAlign: 'center' }}>
-          <p
-            style={{
-              fontSize: 'var(--font-size-caption)',
-              color: 'var(--text-secondary)',
-            }}
-          >
+        <div className="mt-8 text-center">
+          <p className="text-sm text-content-2">
             Already have an account?{' '}
-            <Link
-              to="/login"
-              style={{ color: 'var(--color-mongo-green)', fontWeight: '700' }}
-            >
+            <Link to="/login" className="font-bold text-mongo-green">
               Login here
             </Link>
           </p>

@@ -19,23 +19,15 @@ export function NotFoundPage({
   const navigate = useNavigate()
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-4 px-4 text-center">
-      <div
-        className="flex items-center justify-center w-20 h-20 rounded-full"
-        style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
-      >
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-2 text-content-2">
         {icon}
       </div>
       <div className="flex flex-col gap-2">
-        <h1
-          className="text-6xl font-bold tracking-tight"
-          style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-family-display)' }}
-        >
+        <h1 className="font-serif text-6xl font-bold tracking-tight text-content">
           404
         </h1>
-        <p className="text-base max-w-sm" style={{ color: 'var(--text-secondary)' }}>
-          {message}
-        </p>
+        <p className="max-w-sm text-base text-content-2">{message}</p>
       </div>
       {backLink && (
         <Button variant="primary" onClick={() => navigate(backLink.to)}>

@@ -1,13 +1,28 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import { Bell, CheckCircle, Clock, RefreshCw } from 'lucide-react'
-import { Card, Button } from '../../components'
+import { CheckCircle, Clock, RefreshCw } from 'lucide-react'
+import { Card } from '@leafygreen-ui/card'
+import Button from '@leafygreen-ui/button'
+import { Badge } from '@leafygreen-ui/badge'
+import { CardSkeleton } from '@leafygreen-ui/skeleton-loader'
+import { EmptyState } from '../../shared/components/ui/EmptyState'
 import {
   getAlerts,
   resolveAlert,
   type Alert,
   type AlertSummary,
 } from '../../services'
-import styles from './Alerts.module.css'
+
+const SEVERITY_BADGE = {
+  critical: 'red',
+  warning: 'yellow',
+  info: 'blue',
+} as const
+
+const SEVERITY_BORDER = {
+  critical: 'border-l-critical',
+  warning: 'border-l-warning',
+  info: 'border-l-info',
+} as const
 
 export const Alerts: React.FC = () => {
   const [alerts, setAlerts] = useState<Alert[]>([])
@@ -41,131 +56,74 @@ export const Alerts: React.FC = () => {
   }
 
   return (
-    <section
-      className="section-light"
-      style={{ minHeight: '80vh', backgroundColor: 'var(--bg-secondary)' }}
-    >
-      <div className="container">
-        <div className={styles.header}>
+    <section className="min-h-[80vh] bg-surface-2 py-16">
+      <div className="page-container">
+        <div className="mb-8 flex items-center justify-between border-b-2 border-surface-2 pb-4">
           <div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                marginBottom: '4px',
-              }}
-            >
-              <Bell
-                size={20}
-                className={styles.icon}
-                style={{ color: 'var(--color-mongo-green)' }}
-              />
-              <h2 style={{ margin: 0 }}>System Notifications</h2>
-            </div>
-            <p
-              style={{
-                color: 'var(--text-secondary)',
-                fontSize: 'var(--font-size-caption)',
-              }}
-            >
+            <h2 className="mb-1">System Notifications</h2>
+            <p className="text-sm text-content-2">
               Real-time anomalies detected by the SmartAgri monitoring network
             </p>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-2)',
-            }}
-          >
+          <div className="flex items-center gap-4">
             {summary && (
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  color: 'var(--color-dark-green)',
-                  background: 'rgba(0, 104, 74, 0.1)',
-                  padding: '4px 12px',
-                  borderRadius: '100px',
-                }}
-              >
-                {summary.open_count} ACTIVE
-              </span>
+              <Badge variant="green">{summary.open_count} ACTIVE</Badge>
             )}
             <Button
-              variant="outlined"
+              variant="default"
               onClick={() => fetchAlerts(true)}
               size="small"
-              style={{ display: 'flex', gap: '4px' }}
+              leftGlyph={<RefreshCw size={14} />}
             >
-              <RefreshCw size={14} /> Refresh
+              Refresh
             </Button>
           </div>
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 'var(--space-10)' }}>
-            <p>Fetching active alerts...</p>
+          <div className="flex flex-col gap-6">
+            {[1, 2, 3].map((i) => (
+              <CardSkeleton key={i} />
+            ))}
           </div>
         ) : alerts.length === 0 ? (
-          <Card
-            elevation="subtle"
-            padding="large"
-            style={{ textAlign: 'center' }}
-          >
-            <div style={{ marginBottom: 'var(--space-2)' }}>
-              <CheckCircle
-                size={48}
-                color="var(--color-mongo-green)"
-                style={{ opacity: 0.5 }}
-              />
-            </div>
-            <h3 style={{ margin: '0 0 8px 0' }}>All Systems Nominal</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>
-              No active alerts detected at this time. Great job!
-            </p>
-          </Card>
+          <EmptyState
+            icon={
+              <CheckCircle size={32} className="text-mongo-green opacity-60" />
+            }
+            message="All systems nominal — no active alerts detected at this time. Great job!"
+          />
         ) : (
-          <div className={styles.alertList}>
+          <div className="flex flex-col gap-6">
             {alerts.map((alert) => (
               <Card
                 key={alert.id}
-                padding="standard"
-                className={`${styles.alertCard} ${alert.severity === 'critical' ? styles.critical : alert.severity === 'warning' ? styles.warning : styles.info}`}
-                elevation="subtle"
+                className={`border-l-[6px] transition hover:translate-x-1 ${
+                  SEVERITY_BORDER[
+                    alert.severity as keyof typeof SEVERITY_BORDER
+                  ] ?? 'border-l-cool-gray'
+                }`}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <span
-                      className={`${styles.severityPill} ${alert.severity === 'critical' ? styles.criticalPill : alert.severity === 'warning' ? styles.warningPill : styles.infoPill}`}
-                    >
-                      {alert.severity}
-                    </span>
-                    <h3
-                      style={{
-                        margin: '0 0 4px 0',
-                        fontSize: 'var(--font-size-body-large)',
-                      }}
-                    >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="mb-2">
+                      <Badge
+                        variant={
+                          SEVERITY_BADGE[
+                            alert.severity as keyof typeof SEVERITY_BADGE
+                          ] ?? 'lightgray'
+                        }
+                      >
+                        {alert.severity}
+                      </Badge>
+                    </div>
+                    <h3 className="mb-1 text-lg">
                       {alert.metric_name} Anomaly Detected
                     </h3>
-                    <p
-                      style={{
-                        color: 'var(--text-primary)',
-                        fontSize: 'var(--font-size-body-light)',
-                        margin: 0,
-                      }}
-                    >
+                    <p className="text-[0.9375rem] text-content">
                       {alert.message}
                     </p>
-                    <div className={styles.time}>
+                    <div className="mt-2 flex items-center gap-1 text-[10px] text-cool-gray">
                       <Clock size={12} />
                       {new Date(alert.created_at).toLocaleString([], {
                         dateStyle: 'medium',

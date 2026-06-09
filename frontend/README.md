@@ -1,6 +1,6 @@
 # Smart Agricultural — Frontend
 
-> React 19 + TypeScript 6 + Vite 8 frontend cho hệ thống IoT smart greenhouse.
+> React 18 + TypeScript 6 + Vite 8 frontend cho hệ thống IoT smart greenhouse.
 
 ---
 
@@ -24,61 +24,73 @@
 
 ### Core
 
-| Thư viện | Version | Mục đích |
-|---|---|---|
-| React | 19 | UI framework |
-| TypeScript | 6 | Type safety |
-| Vite | 8 | Build tool + dev server |
-| React Router | v7 | Client-side routing |
+| Thư viện     | Version | Mục đích                |
+| ------------ | ------- | ----------------------- |
+| React        | 18      | UI framework            |
+| TypeScript   | 6       | Type safety             |
+| Vite         | 8       | Build tool + dev server |
+| React Router | v7      | Client-side routing     |
+
+> **React 18, không phải 19.** LeafyGreen UI chưa tương thích type với `@types/react@19`
+> (mọi component LG fail `tsc -b` với `TS2786`). Vì vậy runtime + types đều pin về
+> **18** (`react`, `react-dom`, `@types/react`, `@types/react-dom` = `^18`). Không bump
+> lên 19 cho tới khi LeafyGreen hỗ trợ.
 
 ### Styling
 
-| Thư viện | Mục đích |
-|---|---|
-| Tailwind CSS v4 | Utility classes cho layout, spacing, typography |
-| CSS Modules | Component-scoped styles, custom LG overrides |
-| `clsx` | Conditional className composition |
-| `class-variance-authority` (cva) | Type-safe component variant definitions |
+**Tailwind-only.** Toàn bộ styling dùng Tailwind utility classes. **Không** CSS Modules
+(`.module.css`), **không** `style={{ ... }}` với CSS variable. Component = LeafyGreen + Tailwind.
+
+| Thư viện                 | Mục đích                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Tailwind CSS v4          | Toàn bộ styling — layout, spacing, color, typography                          |
+| `@theme` (global.css)    | Design tokens → utilities (`bg-mongo-green`, `rounded-card`, `font-display`…) |
+| `@utility` (global.css)  | Helper classes lặp lại: `page-container`, `tech-label`, `pulse-dot`           |
+| `@leafygreen-ui/palette` | Color values dạng JS cho Recharts (`palette.red.base`, v.v.)                  |
+| `clsx`                   | Conditional className composition                                             |
+
+Xem chi tiết ở [Styling Conventions](#styling--tailwind-only).
 
 ### Data Fetching & State
 
-| Thư viện | Mục đích |
-|---|---|
-| Axios | HTTP client + interceptors (auth token, 401 redirect) |
+| Thư viện                | Mục đích                                                 |
+| ----------------------- | -------------------------------------------------------- |
+| Axios                   | HTTP client + interceptors (auth token, 401 redirect)    |
 | TanStack React Query v5 | Server state: caching, loading states, refetch, devtools |
-| Native WebSocket | Real-time telemetry streaming (bidirectional) |
-| Zustand | Client-side UI state shared across features |
+| Native WebSocket        | Real-time telemetry streaming (bidirectional)            |
+| Zustand                 | Client-side UI state shared across features              |
 
 ### UI Components
 
-| Thư viện | Mục đích |
-|---|---|
-| LeafyGreen UI | MongoDB design system — accessible, themed components |
-| `@leafygreen-ui/palette` | LG color values dạng JS object (dùng trong Recharts, v.v.) |
-| Lucide React | SVG icon set |
-| Recharts | Time-series charts cho telemetry data |
+| Thư viện                 | Mục đích                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| LeafyGreen UI            | MongoDB design system — dùng **trực tiếp**, không wrapper (`Button`, `Card`, `Badge`, `Table`, `Select`, `TextInput`…) |
+| `@leafygreen-ui/card`    | Card primitive — thay cho custom Card cũ                                                                               |
+| `@leafygreen-ui/palette` | LG color values dạng JS object (dùng trong Recharts, v.v.)                                                             |
+| Lucide React             | SVG icon set                                                                                                           |
+| Recharts                 | Time-series charts cho telemetry data                                                                                  |
 
 ### Form
 
-| Thư viện | Mục đích |
-|---|---|
-| react-hook-form | Performant uncontrolled form management |
-| Zod | Schema validation + TypeScript type inference |
-| `@hookform/resolvers` | Bridge giữa react-hook-form và Zod |
+| Thư viện              | Mục đích                                      |
+| --------------------- | --------------------------------------------- |
+| react-hook-form       | Performant uncontrolled form management       |
+| Zod                   | Schema validation + TypeScript type inference |
+| `@hookform/resolvers` | Bridge giữa react-hook-form và Zod            |
 
 ### Dates
 
-| Thư viện | Mục đích |
-|---|---|
+| Thư viện | Mục đích                               |
+| -------- | -------------------------------------- |
 | date-fns | Date formatting, parsing, manipulation |
 
 ### Dev Tools
 
-| Thư viện | Mục đích |
-|---|---|
+| Thư viện                | Mục đích                                   |
+| ----------------------- | ------------------------------------------ |
 | ESLint 10 (flat config) | Linting với TypeScript + React Hooks rules |
-| Prettier | Code formatting |
-| React Query Devtools | Inspect query cache trong dev |
+| Prettier                | Code formatting                            |
+| React Query Devtools    | Inspect query cache trong dev              |
 
 ---
 
@@ -137,23 +149,20 @@ src/
 │
 ├── shared/                     # Dùng chung giữa nhiều features
 │   ├── components/
-│   │   ├── layouts/            # Layout components
+│   │   ├── layouts/            # Layout components (Tailwind, không CSS module)
 │   │   │   ├── AppLayout/
 │   │   │   │   ├── AppLayout.tsx
-│   │   │   │   ├── AppLayout.module.css
 │   │   │   │   └── index.ts
 │   │   │   └── Header/
 │   │   │       ├── Header.tsx
-│   │   │       ├── Header.module.css
 │   │   │       └── index.ts
-│   │   ├── ui/                 # Generic reusable UI primitives
-│   │   │   ├── Button/         # Wrapper hoặc variant của LG Button
-│   │   │   ├── Card/
-│   │   │   ├── StatusBadge/    # Alert/device status → LG Badge variant
-│   │   │   ├── EmptyState/     # Empty list/query state với icon, message, action
-│   │   │   ├── NotFoundPage/   # 404 page với icon, message, backlink
+│   │   ├── ui/                 # Generic reusable UI primitives (LG + Tailwind)
+│   │   │   ├── StatusBadge.tsx    # Alert/device status → LG Badge variant
+│   │   │   ├── EmptyState.tsx     # Empty list/query state với icon, message, action
 │   │   │   └── index.ts
+│   │   ├── NotFoundPage.tsx   # 404 page với icon, message, backlink
 │   │   └── index.ts
+│   │   # Button/Card: import trực tiếp từ @leafygreen-ui — KHÔNG tự wrap
 │   ├── hooks/
 │   │   ├── useWebSocket.ts     # Base WebSocket hook (domain-agnostic)
 │   │   ├── useToast.ts
@@ -182,8 +191,8 @@ src/
 │   └── ThemeContext.tsx         # Theme global, dùng trong LGBridge
 │
 ├── styles/
-│   ├── global.css              # @import tailwindcss + base styles
-│   ├── theme.css               # Design tokens (CSS variables)
+│   ├── global.css              # @import tailwindcss + @theme tokens + @utility + base
+│   ├── theme.css               # Chỉ semantic light/dark vars (.theme-light/.theme-dark)
 │   └── fonts.css
 │
 ├── routes.tsx
@@ -236,18 +245,57 @@ Nếu state cần đọc từ **nhiều feature khác nhau** → dùng Zustand s
 
 ### Naming
 
-| Đối tượng | Convention | Ví dụ |
-|---|---|---|
-| Component file | PascalCase | `MetricCard.tsx`, `LoginForm.tsx` |
-| Logic hook của component | camelCase, prefix `use`, tên khớp component | `useMetricCard.ts`, `useLoginForm.ts` |
-| Feature hook | camelCase, prefix `use` | `useTelemetryHistory.ts` |
-| API file | dot case | `telemetry.api.ts`, `telemetry.keys.ts` |
-| Type file | dot case | `telemetry.types.ts` |
-| Utils file | dot case + `.utils.ts` | `telemetry.utils.ts`, `format.ts` |
-| Constants file | dot case | `routes.ts`, `query.ts` |
-| Store file | camelCase + `.store.ts` | `greenhouse.store.ts` |
-| CSS Module file | PascalCase khớp với component | `MetricCard.module.css` |
-| CSS selector | camelCase | `.cardWrapper`, `.metricValue` |
+| Đối tượng                | Convention                                  | Ví dụ                                   |
+| ------------------------ | ------------------------------------------- | --------------------------------------- |
+| Component file           | PascalCase                                  | `MetricCard.tsx`, `LoginForm.tsx`       |
+| Logic hook của component | camelCase, prefix `use`, tên khớp component | `useMetricCard.ts`, `useLoginForm.ts`   |
+| Feature hook             | camelCase, prefix `use`                     | `useTelemetryHistory.ts`                |
+| API file                 | dot case                                    | `telemetry.api.ts`, `telemetry.keys.ts` |
+| Type file                | dot case                                    | `telemetry.types.ts`                    |
+| Utils file               | dot case + `.utils.ts`                      | `telemetry.utils.ts`, `format.ts`       |
+| Constants file           | dot case                                    | `routes.ts`, `query.ts`                 |
+| Store file               | camelCase + `.store.ts`                     | `greenhouse.store.ts`                   |
+
+### Styling — Tailwind-only
+
+**Quy tắc cứng:**
+
+- ✅ Chỉ dùng **Tailwind utility classes**. Component = LeafyGreen + Tailwind.
+- ❌ Không `.module.css`. ❌ Không `style={{ color: 'var(--…)' }}` (inline CSS variable).
+- Design token = Tailwind utility (map trong `@theme` ở `global.css`, theo LeafyGreen palette):
+
+| Token                  | Utility ví dụ                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| Brand color            | `bg-mongo-green`, `text-forest-black`, `border-dark-green`                    |
+| Semantic (theme-aware) | `bg-surface`, `bg-surface-2`, `text-content`, `text-content-2`, `border-edge` |
+| Status hue             | `text-critical`, `bg-warning`, `border-info`                                  |
+| Radius                 | `rounded-subtle`, `rounded-standard`, `rounded-card`, `rounded-pill`          |
+| Shadow                 | `shadow-subtle`, `shadow-standard`, `shadow-prominent`                        |
+| Font                   | `font-display`, `font-body`, `font-code`                                      |
+| Font size              | scale mặc định + `text-caption`, `text-sub-hero`                              |
+
+- Spacing dùng scale mặc định của Tailwind (khớp 8px base: `p-2`=8px, `p-6`=24px, `p-8`=32px…).
+- Helper lặp lại → `@utility` trong `global.css`: `page-container` (wrapper 1200px), `tech-label`, `pulse-dot`.
+- Theme sáng/tối: `.theme-light` / `.theme-dark` (ThemeContext toggle trên `<html>`) đổi semantic vars;
+  utility `bg-surface`/`text-content` tự đổi theo.
+- **Color value dạng JS** (Recharts stroke, tick, tooltip) → import từ `@leafygreen-ui/palette`
+  (`palette.red.base`, `palette.gray.dark1`…), không hard-code hex.
+- Override style của LG component → Tailwind arbitrary variant: `className="[&_button]:w-full"`,
+  hoặc `!` important khi cần thắng style nội bộ của LG (`!text-mongo-green`).
+
+```tsx
+// ✅ Tailwind + LG, không CSS module, không inline var
+import { Card } from '@leafygreen-ui/card'
+import Button from '@leafygreen-ui/button'
+
+;<Card className="border-t-4 border-t-mongo-green">
+  <h3 className="mb-3 text-xl text-content">Title</h3>
+  <p className="text-caption text-content-2">Subtitle</p>
+  <Button variant="primary" size="small" className="mt-4">
+    Save
+  </Button>
+</Card>
+```
 
 ### Types và Interfaces
 
@@ -258,7 +306,7 @@ export interface TelemetryReading {
   metric_name: string
   value: number
   device_id: number
-  recorded_at: string  // ISO string từ API
+  recorded_at: string // ISO string từ API
 }
 ```
 
@@ -273,6 +321,7 @@ interface ChartDataPoint {
 ```
 
 **Quy tắc**:
+
 - Không dùng prefix `I` cho interface (`IUser` → `User`).
 - Không define interface cho form values — luôn infer từ Zod schema: `z.infer<typeof schema>`.
 - Tách API type vs UI type: nếu cần transform, define type riêng thay vì sửa API type.
@@ -302,11 +351,11 @@ interface MetricCardProps {
 
 Chia theo **single responsibility** và **data flow** — không phải theo số dòng:
 
-| Loại | Trách nhiệm | Gọi hook? | Nơi đặt |
-|---|---|---|---|
-| **Page** | Route entry point, ghép layout + containers | Data hooks ở mức trang | `features/<name>/pages/` |
-| **Container** | Sở hữu data/state; truyền xuống presentational | ✅ | `features/<name>/components/<Name>/` |
-| **Presentational** | Nhận props, render UI thuần | Chỉ `useState` UI-only | `shared/components/ui/` hoặc sub-component |
+| Loại               | Trách nhiệm                                    | Gọi hook?              | Nơi đặt                                    |
+| ------------------ | ---------------------------------------------- | ---------------------- | ------------------------------------------ |
+| **Page**           | Route entry point, ghép layout + containers    | Data hooks ở mức trang | `features/<name>/pages/`                   |
+| **Container**      | Sở hữu data/state; truyền xuống presentational | ✅                     | `features/<name>/components/<Name>/`       |
+| **Presentational** | Nhận props, render UI thuần                    | Chỉ `useState` UI-only | `shared/components/ui/` hoặc sub-component |
 
 **Container** — gọi hook, truyền data xuống:
 
@@ -339,7 +388,9 @@ interface AlertRowProps {
 export function AlertRow({ alert, onResolve }: AlertRowProps) {
   return (
     <li className="flex items-center gap-3">
-      <Badge variant={severityToVariant(alert.severity)}>{alert.severity}</Badge>
+      <Badge variant={severityToVariant(alert.severity)}>
+        {alert.severity}
+      </Badge>
       <span>{alert.message}</span>
       <Button onClick={() => onResolve(alert.id)}>Resolve</Button>
     </li>
@@ -354,14 +405,15 @@ export function AlertRow({ alert, onResolve }: AlertRowProps) {
 export function AlertsPage() {
   return (
     <AppLayout>
-      <AlertFilterBar />  {/* container — tự manage filter state */}
-      <AlertList />       {/* container — tự fetch data */}
+      <AlertFilterBar /> {/* container — tự manage filter state */}
+      <AlertList /> {/* container — tự fetch data */}
     </AppLayout>
   )
 }
 ```
 
 **Khi nào tách component**:
+
 - Một section JSX có thể đứng độc lập và có tên rõ nghĩa → extract
 - JSX vượt ~80 dòng → tách theo semantic, không phải cơ học theo số dòng
 - List item có behavior riêng (expand, hover, actions) → extract `<Name>Row` / `<Name>Card`
@@ -425,17 +477,22 @@ export function formatSensorValue(value: number, unit: string) {
 export function toChartDataPoint(reading: TelemetryReading): ChartDataPoint {
   return {
     timestamp: new Date(reading.recorded_at),
-    displayValue: formatSensorValue(reading.value, getUnit(reading.metric_name)),
+    displayValue: formatSensorValue(
+      reading.value,
+      getUnit(reading.metric_name)
+    ),
     metricName: reading.metric_name,
   }
 }
 ```
 
 **Shared vs Feature utils**:
+
 - `shared/utils/` — dùng được ở nhiều feature (format date/number, `cn`, sensor unit lookup)
 - `features/<name>/utils/` — chỉ liên quan domain này (transform API shape → UI shape, compute derived values)
 
 **Khi nào tạo utils file**:
+
 - Logic transform/calculation xuất hiện ≥2 lần → extract
 - Logic làm hook/component khó đọc (>5 dòng không liên quan đến React) → extract
 - Utils phải là **pure functions** — không import từ React, không có state, không có side effects
@@ -456,9 +513,9 @@ export const ROUTES = {
 
 // shared/constants/query.ts — staleTime theo loại data
 export const STALE_TIME = {
-  realtime: Infinity,   // WS handle freshness
-  frequent: 30_000,     // alerts, active devices
-  stable: 5 * 60_000,   // config, user profile
+  realtime: Infinity, // WS handle freshness
+  frequent: 30_000, // alerts, active devices
+  stable: 5 * 60_000, // config, user profile
 } as const
 ```
 
@@ -469,13 +526,14 @@ import { palette } from '@leafygreen-ui/palette'
 
 const CHART_COLORS = {
   temperature: palette.red.base,
-  humidity:    palette.blue.base,
-  co2:         palette.green.base,
-  light:       palette.yellow.base,
+  humidity: palette.blue.base,
+  co2: palette.green.base,
+  light: palette.yellow.base,
 } as const
 ```
 
 **Shared vs Feature constants**:
+
 - `shared/constants/` — dùng được ở nhiều feature (`ROUTES`, `STALE_TIME`, API config)
 - `features/<name>/constants/` — chỉ liên quan domain này:
 
@@ -483,19 +541,20 @@ const CHART_COLORS = {
 // features/dashboard/constants/telemetry.constants.ts
 export const SENSOR_THRESHOLDS = {
   temperature: { min: 15, max: 35 },
-  humidity:    { min: 30, max: 90 },
-  co2:         { min: 0,  max: 2000 },
+  humidity: { min: 30, max: 90 },
+  co2: { min: 0, max: 2000 },
 } as const
 
 export const METRIC_UNITS: Record<string, string> = {
   temperature: '°C',
-  humidity:    '%',
-  co2:         'ppm',
-  light:       'lux',
+  humidity: '%',
+  co2: 'ppm',
+  light: 'lux',
 }
 ```
 
 **Khi nào tạo constants**:
+
 - Magic string/number xuất hiện ≥2 lần → đưa vào constants
 - Config có thể thay đổi (threshold, label, unit) → constants thay vì inline
 - Enum-like values (status, severity, variant) → `as const` object thay vì `enum`
@@ -520,12 +579,12 @@ React Query được thiết kế cho **request/response** (HTTP). Telemetry dù
 
 **Giải pháp**: Hybrid pattern.
 
-| Loại data | Cách fetch | Tool |
-|---|---|---|
-| Alerts, config, recommendations | GET HTTP | React Query `useQuery` |
-| Auth, actuator commands | POST HTTP | React Query `useMutation` |
-| Telemetry history (chart) | GET HTTP | React Query `useQuery` |
-| Telemetry real-time | WebSocket push | `useWebSocket` + cache update |
+| Loại data                       | Cách fetch     | Tool                          |
+| ------------------------------- | -------------- | ----------------------------- |
+| Alerts, config, recommendations | GET HTTP       | React Query `useQuery`        |
+| Auth, actuator commands         | POST HTTP      | React Query `useMutation`     |
+| Telemetry history (chart)       | GET HTTP       | React Query `useQuery`        |
+| Telemetry real-time             | WebSocket push | `useWebSocket` + cache update |
 
 ---
 
@@ -737,7 +796,7 @@ export function useTelemetrySocket() {
         (prev = []) => [
           ...prev.filter((r) => r.metric_name !== reading.metric_name),
           reading,
-        ],
+        ]
       )
     },
   })
@@ -748,7 +807,7 @@ export function useTelemetrySocket() {
 
 ```tsx
 export function DashboardPage() {
-  useTelemetrySocket()  // mở WebSocket, update cache tự động
+  useTelemetrySocket() // mở WebSocket, update cache tự động
 
   const { data: readings, isLoading } = useQuery({
     queryKey: telemetryKeys.latest(),
@@ -843,7 +902,12 @@ import PasswordInput from '@leafygreen-ui/password-input'
 import { useLoginForm } from './useLoginForm'
 
 export function LoginForm() {
-  const { register, formState: { errors }, isPending, onSubmit } = useLoginForm()
+  const {
+    register,
+    formState: { errors },
+    isPending,
+    onSubmit,
+  } = useLoginForm()
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -880,14 +944,14 @@ export function LoginForm() {
 
 ### State nên ở đâu?
 
-| Loại state | Tool |
-|---|---|
-| Data từ server (fetched / cached) | React Query cache |
-| Form values | react-hook-form local state |
-| UI state của một component | `useState` |
-| UI state share trong một feature/subtree | Feature-level Context |
-| Theme (dark/light) | `ThemeContext` |
-| UI state shared cross-feature | Zustand store |
+| Loại state                               | Tool                        |
+| ---------------------------------------- | --------------------------- |
+| Data từ server (fetched / cached)        | React Query cache           |
+| Form values                              | react-hook-form local state |
+| UI state của một component               | `useState`                  |
+| UI state share trong một feature/subtree | Feature-level Context       |
+| Theme (dark/light)                       | `ThemeContext`              |
+| UI state shared cross-feature            | Zustand store               |
 
 **Rule**: `useState` đầu tiên → Context nếu chỉ trong một feature → Zustand nếu cross-feature. Không dùng Zustand cho server data.
 
@@ -936,18 +1000,18 @@ export const useAlertFilterStore = create<AlertFilterState>()(
       status: 'all',
       setStatus: (status) => set({ status }),
     }),
-    { name: 'alert-filter' },
-  ),
+    { name: 'alert-filter' }
+  )
 )
 ```
 
 ### Use cases trong app này
 
-| Store | State | Ghi | Đọc |
-|---|---|---|---|
-| `greenhouse.store.ts` | `selectedId` | DeviceListPage | DashboardPage |
-| `alertFilter.store.ts` | `status` (persist) | AlertsPage | AlertsPage, Header badge |
-| `wsStatus.store.ts` | `connected` | `useWebSocket` | Header indicator |
+| Store                  | State              | Ghi            | Đọc                      |
+| ---------------------- | ------------------ | -------------- | ------------------------ |
+| `greenhouse.store.ts`  | `selectedId`       | DeviceListPage | DashboardPage            |
+| `alertFilter.store.ts` | `status` (persist) | AlertsPage     | AlertsPage, Header badge |
+| `wsStatus.store.ts`    | `connected`        | `useWebSocket` | Header indicator         |
 
 ---
 
@@ -955,13 +1019,13 @@ export const useAlertFilterStore = create<AlertFilterState>()(
 
 ### Khi nào dùng Toast vs Inline Error
 
-| Tình huống | Pattern |
-|---|---|
-| Mutation thành công (resolve alert, save config) | Toast `success` |
-| Mutation thất bại (network error, 500) | Toast `warning` |
-| Query lỗi và data cần thiết để render trang | Inline error state |
-| Form validation | Inline error dưới field |
-| Session hết hạn (401) | Redirect `/login` — xử lý ở axios interceptor |
+| Tình huống                                       | Pattern                                       |
+| ------------------------------------------------ | --------------------------------------------- |
+| Mutation thành công (resolve alert, save config) | Toast `success`                               |
+| Mutation thất bại (network error, 500)           | Toast `warning`                               |
+| Query lỗi và data cần thiết để render trang      | Inline error state                            |
+| Form validation                                  | Inline error dưới field                       |
+| Session hết hạn (401)                            | Redirect `/login` — xử lý ở axios interceptor |
 
 ### Toast
 
@@ -1005,20 +1069,40 @@ if (isError) {
 ## LeafyGreen UI — Component Guide
 
 > Tất cả components tự đổi màu theo `darkMode` từ `LeafyGreenProvider` trong `App.tsx`.
+> Import **trực tiếp** từ `@leafygreen-ui/*` — không tự viết wrapper. Tinh chỉnh layout/spacing
+> bằng Tailwind `className`.
 
 ### Button
 
 ```tsx
 import Button from '@leafygreen-ui/button'
-// variant: 'default' | 'primary' | 'danger' | 'baseGreen'
+// variant: 'default' | 'primary' | 'primaryOutline' | 'danger' | 'dangerOutline' | 'baseGreen'
+// size: 'xsmall' | 'small' | 'default' | 'large'
 
 <Button variant="primary" onClick={handleSave}>Save</Button>
-<Button variant="danger" onClick={handleDelete}>Delete</Button>
+<Button variant="default" onClick={handleCancel}>Cancel</Button>
 <Button disabled={isPending} isLoading={isPending}>Submit</Button>
+
+// Full width / căn layout → Tailwind className (LG Button không có prop fullWidth)
+<Button variant="primary" className="w-full">Sign In</Button>
 
 // Với Lucide icon
 import { Plus } from 'lucide-react'
 <Button leftGlyph={<Plus size={14} />}>Add Device</Button>
+```
+
+### Card
+
+```tsx
+import { Card } from '@leafygreen-ui/card'
+// padding/border/shadow đã built-in. Thêm accent/layout bằng Tailwind className.
+
+<Card className="border-t-4 border-t-mongo-green">
+  <h3 className="text-xl text-content">Optimized</h3>
+</Card>
+
+// Card "rỗng" kiểu dashed (vd. step card)
+<Card className="border border-dashed border-edge bg-transparent shadow-none">…</Card>
 ```
 
 ### Badge — trạng thái, nhãn
@@ -1037,11 +1121,11 @@ import Badge from '@leafygreen-ui/badge'
 ```tsx
 import Toggle from '@leafygreen-ui/toggle'
 
-<Toggle
+;<Toggle
   checked={isDeviceOn}
   onChange={(_, checked) => handleToggle(checked)}
   aria-label="Device power"
-  size="default"   // 'small' | 'default' | 'large'
+  size="default" // 'small' | 'default' | 'large'
 />
 ```
 
@@ -1050,7 +1134,7 @@ import Toggle from '@leafygreen-ui/toggle'
 ```tsx
 import { Select, Option } from '@leafygreen-ui/select'
 
-<Select label="Aggregate by" value={aggregate} onChange={setAggregate}>
+;<Select label="Aggregate by" value={aggregate} onChange={setAggregate}>
   <Option value="minute">Minute</Option>
   <Option value="hour">Hour</Option>
   <Option value="day">Day</Option>
@@ -1062,7 +1146,7 @@ import { Select, Option } from '@leafygreen-ui/select'
 ```tsx
 import { Tabs, Tab } from '@leafygreen-ui/tabs'
 
-<Tabs setSelected={setActiveTab} selected={activeTab}>
+;<Tabs setSelected={setActiveTab} selected={activeTab}>
   <Tab name="Overview">...</Tab>
   <Tab name="History">...</Tab>
   <Tab name="Settings">...</Tab>
@@ -1093,7 +1177,7 @@ import PasswordInput from '@leafygreen-ui/password-input'
 ```tsx
 import { DatePicker } from '@leafygreen-ui/date-picker'
 
-<DatePicker
+;<DatePicker
   label="From"
   value={startDate}
   onDateChange={(date) => setStartDate(date)}
@@ -1105,7 +1189,7 @@ import { DatePicker } from '@leafygreen-ui/date-picker'
 ```tsx
 import { RadioBoxGroup, RadioBox } from '@leafygreen-ui/radio-box-group'
 
-<RadioBoxGroup
+;<RadioBoxGroup
   value={chartType}
   onChange={(e) => setChartType(e.target.value)}
 >
@@ -1120,7 +1204,7 @@ import { RadioBoxGroup, RadioBox } from '@leafygreen-ui/radio-box-group'
 ```tsx
 import Popover from '@leafygreen-ui/popover'
 
-<Popover active={isOpen} align="bottom" justify="start">
+;<Popover active={isOpen} align="bottom" justify="start">
   <div className="p-3 text-sm">
     Last updated: {format(lastUpdated, 'HH:mm:ss')}
   </div>
@@ -1132,11 +1216,13 @@ import Popover from '@leafygreen-ui/popover'
 ```tsx
 import Modal from '@leafygreen-ui/modal'
 
-<Modal open={isOpen} setOpen={setIsOpen} title="Confirm Action">
+;<Modal open={isOpen} setOpen={setIsOpen} title="Confirm Action">
   <p>Are you sure?</p>
   <div className="flex justify-end gap-2 mt-4">
     <Button onClick={() => setIsOpen(false)}>Cancel</Button>
-    <Button variant="primary" onClick={handleConfirm}>Confirm</Button>
+    <Button variant="primary" onClick={handleConfirm}>
+      Confirm
+    </Button>
   </div>
 </Modal>
 ```
@@ -1146,7 +1232,7 @@ import Modal from '@leafygreen-ui/modal'
 ```tsx
 import ConfirmationModal from '@leafygreen-ui/confirmation-modal'
 
-<ConfirmationModal
+;<ConfirmationModal
   open={isOpen}
   onConfirm={handleDelete}
   onCancel={() => setIsOpen(false)}
@@ -1162,11 +1248,16 @@ import ConfirmationModal from '@leafygreen-ui/confirmation-modal'
 
 ```tsx
 import {
-  Table, TableHead, HeaderRow, HeaderCell,
-  TableBody, Row, Cell,
+  Table,
+  TableHead,
+  HeaderRow,
+  HeaderCell,
+  TableBody,
+  Row,
+  Cell,
 } from '@leafygreen-ui/table'
 
-<Table>
+;<Table>
   <TableHead>
     <HeaderRow>
       <HeaderCell>Metric</HeaderCell>
@@ -1191,7 +1282,9 @@ import {
 ```tsx
 import { ParagraphSkeleton } from '@leafygreen-ui/skeleton-loader'
 
-{isLoading ? <ParagraphSkeleton /> : <MetricValue value={data.value} />}
+{
+  isLoading ? <ParagraphSkeleton /> : <MetricValue value={data.value} />
+}
 ```
 
 ### Palette — màu LG trong JS (Recharts, v.v.)
@@ -1202,9 +1295,9 @@ import { palette } from '@leafygreen-ui/palette'
 // Dùng trong Recharts hoặc bất kỳ nơi nào cần hex value
 const CHART_COLORS = {
   temperature: palette.red.base,
-  humidity:    palette.blue.base,
-  co2:         palette.green.base,
-  light:       palette.yellow.base,
+  humidity: palette.blue.base,
+  co2: palette.green.base,
+  light: palette.yellow.base,
 } as const
 ```
 
@@ -1239,11 +1332,11 @@ import { InboxIcon } from 'lucide-react'
 />
 ```
 
-| Prop | Type | Bắt buộc | Mô tả |
-|---|---|---|---|
-| `message` | `string` | ✅ | Văn bản mô tả trạng thái rỗng |
-| `icon` | `React.ReactNode` | ❌ | Icon hiển thị phía trên message (Lucide hoặc bất kỳ ReactNode) |
-| `action` | `{ label: string; onClick: () => void }` | ❌ | Nút hành động phía dưới message |
+| Prop      | Type                                     | Bắt buộc | Mô tả                                                          |
+| --------- | ---------------------------------------- | -------- | -------------------------------------------------------------- |
+| `message` | `string`                                 | ✅       | Văn bản mô tả trạng thái rỗng                                  |
+| `icon`    | `React.ReactNode`                        | ❌       | Icon hiển thị phía trên message (Lucide hoặc bất kỳ ReactNode) |
+| `action`  | `{ label: string; onClick: () => void }` | ❌       | Nút hành động phía dưới message                                |
 
 ### NotFoundPage
 
@@ -1264,11 +1357,11 @@ import { ServerCrash } from 'lucide-react'
 />
 ```
 
-| Prop | Type | Default |
-|---|---|---|
-| `icon` | `React.ReactNode` | `<FileQuestion size={40} />` |
-| `message` | `string` | `'The page you are looking for does not exist.'` |
-| `backLink` | `{ label: string; to: string }` | `{ label: 'Go back home', to: '/' }` |
+| Prop       | Type                            | Default                                          |
+| ---------- | ------------------------------- | ------------------------------------------------ |
+| `icon`     | `React.ReactNode`               | `<FileQuestion size={40} />`                     |
+| `message`  | `string`                        | `'The page you are looking for does not exist.'` |
+| `backLink` | `{ label: string; to: string }` | `{ label: 'Go back home', to: '/' }`             |
 
 > `routes.tsx` đã dùng `<NotFoundPage />` cho `path: '*'`. Truyền `backLink` khác nếu cần điều hướng về page cụ thể.
 
@@ -1313,6 +1406,7 @@ npm run lint:fix       # ESLint auto-fix
 npm run format         # Prettier format toàn bộ
 npm run format:check   # Prettier check (dùng trong CI)
 npm run preview        # Preview production build
+npm run typecheck      # Chỉ TypeScript check, không build
 ```
 
 ### Environment Variables

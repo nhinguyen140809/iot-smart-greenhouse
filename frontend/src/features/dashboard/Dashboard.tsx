@@ -8,14 +8,25 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { Card, Button } from '../../components'
+import { Card } from '@leafygreen-ui/card'
+import Button from '@leafygreen-ui/button'
+import { Select, Option } from '@leafygreen-ui/select'
+import { CardSkeleton, ParagraphSkeleton } from '@leafygreen-ui/skeleton-loader'
+import { palette } from '@leafygreen-ui/palette'
+import { EmptyState } from '../../shared/components/ui/EmptyState'
 import {
   getLatestTelemetry,
   getTelemetryHistory,
   type TelemetryReading,
   type TelemetryHistory,
 } from '../../services'
-import styles from './Dashboard.module.css'
+
+// Recharts needs JS color values; pull them straight from the LeafyGreen palette.
+const AXIS_COLOR = palette.gray.dark1
+const GRID_COLOR = palette.gray.light2
+
+const datetimeInputClass =
+  'h-10 min-w-[120px] rounded-md border border-edge bg-surface px-3 text-sm text-content focus:border-mongo-green focus:outline-none focus:ring-2 focus:ring-mongo-green/10'
 
 export const Dashboard: React.FC = () => {
   const [readings, setReadings] = useState<TelemetryReading[]>([])
@@ -115,60 +126,59 @@ export const Dashboard: React.FC = () => {
   const getMetricInfo = useCallback((metricId: string) => {
     switch (metricId) {
       case '0':
-        return { label: 'Temperature', unit: '°C', color: '#ff6b6b' }
+        return {
+          label: 'Temperature',
+          unit: '°C',
+          color: palette.red.base,
+          colorClass: 'text-critical',
+        }
       case '1':
-        return { label: 'Humidity', unit: '%', color: '#4dabf7' }
+        return {
+          label: 'Humidity',
+          unit: '%',
+          color: palette.blue.base,
+          colorClass: 'text-info',
+        }
       case '2':
-        return { label: 'Light', unit: ' lux', color: '#fcc419' }
+        return {
+          label: 'Light',
+          unit: ' lux',
+          color: palette.yellow.base,
+          colorClass: 'text-warning',
+        }
       default:
-        return { label: 'Metric', unit: '', color: 'var(--color-mongo-green)' }
+        return {
+          label: 'Metric',
+          unit: '',
+          color: palette.green.base,
+          colorClass: 'text-mongo-green',
+        }
     }
   }, [])
 
   return (
     <>
-      <section className="section-dark">
-        <div className="container">
-          <p className="tech-label">REAL-TIME MONITORING</p>
-          <h1
-            style={{
-              marginTop: 'var(--space-1)',
-              color: 'var(--color-mongo-green)',
-            }}
-          >
-            Dashboard
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-body-large)',
-              color: 'var(--color-silver-teal)',
-              maxWidth: '600px',
-            }}
-          >
+      <section className="bg-forest-black py-20">
+        <div className="page-container">
+          <p className="tech-label !bg-mongo-green/10 !text-mongo-green">
+            Real-Time Monitoring
+          </p>
+          <h1 className="mt-2 text-mongo-green">Dashboard</h1>
+          <p className="mt-2 max-w-[600px] text-lg text-silver-teal">
             Monitor your agricultural sensor networks with high precision and
             historical depth.
           </p>
         </div>
       </section>
 
-      <section
-        className="section-light"
-        style={{ backgroundColor: 'var(--bg-secondary)' }}
-      >
-        <div className="container">
-          {/* ... KPI Grid ... */}
-          {/* (I'll keep the kpiGrid part but need to make sure I don't break the structure) */}
-          <div className={styles.kpiGrid}>
+      <section className="bg-surface-2 py-16">
+        <div className="page-container">
+          {/* KPI grid */}
+          <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
             {loading ? (
-              [1, 2, 3].map((i) => (
-                <Card key={i}>
-                  <p>Loading...</p>
-                </Card>
-              ))
+              [1, 2, 3].map((i) => <CardSkeleton key={i} />)
             ) : readings.length === 0 ? (
-              <Card>
-                <p>No telemetry data available.</p>
-              </Card>
+              <EmptyState message="No telemetry data available." />
             ) : (
               readings.map((reading, idx) => {
                 const info = getMetricInfo(
@@ -179,91 +189,27 @@ export const Dashboard: React.FC = () => {
                       : '2'
                 )
                 return (
-                  <Card key={idx} elevation="subtle" padding="standard">
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 'var(--space-2)',
-                      }}
-                    >
+                  <Card key={idx}>
+                    <div className="mb-4 flex items-center justify-between">
                       <p className="tech-label">{reading.device_code}</p>
-                      <div
-                        style={{
-                          width: '10px',
-                          height: '10px',
-                          borderRadius: '50%',
-                          backgroundColor: 'var(--color-mongo-green)',
-                          boxShadow: '0 0 10px var(--color-mongo-green)',
-                          animation: 'pulse 2s infinite',
-                        }}
-                      />
+                      <div className="pulse-dot h-2.5 w-2.5 rounded-full bg-mongo-green" />
                     </div>
-                    <h3
-                      style={{
-                        color: 'var(--text-secondary)',
-                        fontSize: 'var(--font-size-caption)',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                      }}
-                    >
+                    <h3 className="text-sm uppercase tracking-[0.05em] text-content-2">
                       {reading.metric_name}
                     </h3>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'baseline',
-                        gap: '6px',
-                        margin: 'var(--space-1) 0',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: 'var(--font-size-sub-hero)',
-                          fontWeight: '800',
-                          lineHeight: 1,
-                          letterSpacing: '-0.04em',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
+                    <div className="my-2 flex items-baseline gap-1.5">
+                      <span className="text-4xl font-extrabold leading-none tracking-[-0.04em] text-content">
                         {reading.value}
                       </span>
-                      <span
-                        style={{
-                          fontSize: 'var(--font-size-h2)',
-                          color: 'var(--text-secondary)',
-                          fontWeight: '600',
-                        }}
-                      >
+                      <span className="text-xl font-semibold text-content-2">
                         {info.unit}
                       </span>
                     </div>
-                    <div
-                      style={{
-                        marginTop: 'var(--space-2)',
-                        paddingTop: 'var(--space-1)',
-                        borderTop: '1px solid var(--border-color)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '10px',
-                          color: 'var(--color-cool-gray)',
-                          fontWeight: '500',
-                        }}
-                      >
+                    <div className="mt-4 flex items-center justify-between border-t border-edge pt-2">
+                      <span className="text-[10px] font-medium text-cool-gray">
                         LIVE DATA
                       </span>
-                      <span
-                        style={{
-                          fontSize: '10px',
-                          color: 'var(--color-cool-gray)',
-                        }}
-                      >
+                      <span className="text-[10px] text-cool-gray">
                         {new Date(reading.recorded_at).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -276,58 +222,67 @@ export const Dashboard: React.FC = () => {
             )}
           </div>
 
-          <Card padding="large" className={styles.analyticsCard}>
-            <div className={styles.analyticsHeader}>
+          <Card className="mt-8">
+            <div className="mb-8 flex flex-col gap-8">
               <div>
-                <h2 style={{ marginBottom: '4px' }}>Analytics History</h2>
-                <p
-                  style={{
-                    color: 'var(--text-secondary)',
-                    fontSize: 'var(--font-size-caption)',
-                  }}
-                >
+                <h2 className="mb-1">Analytics History</h2>
+                <p className="text-sm text-content-2">
                   Visualize trends and patterns over time
                 </p>
               </div>
 
-              <div className={styles.filters}>
-                <div className={styles.leftFilters}>
-                  <div className={styles.filterGroup}>
-                    <label>Aggregation</label>
-                    <select
-                      value={aggregate}
-                      onChange={(e) => setAggregate(e.target.value)}
+              <div className="flex w-full flex-wrap items-end justify-between gap-6">
+                <div className="flex flex-wrap gap-6">
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      id="aggregation-label"
+                      className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray"
                     >
-                      <option value="none">Raw Data</option>
-                      <option value="minute">1 Minute</option>
-                      <option value="hour">1 Hour</option>
-                      <option value="day">1 Day</option>
-                    </select>
+                      Aggregation
+                    </label>
+                    <Select
+                      aria-labelledby="aggregation-label"
+                      value={aggregate}
+                      onChange={(value) => setAggregate(value)}
+                      allowDeselect={false}
+                      size="small"
+                    >
+                      <Option value="none">Raw Data</Option>
+                      <Option value="minute">1 Minute</Option>
+                      <Option value="hour">1 Hour</Option>
+                      <Option value="day">1 Day</Option>
+                    </Select>
                   </div>
 
-                  <div className={styles.filterGroup}>
-                    <label>Start Range</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray">
+                      Start Range
+                    </label>
                     <input
                       type="datetime-local"
+                      className={datetimeInputClass}
                       value={start}
                       onChange={(e) => setStart(e.target.value)}
                     />
                   </div>
 
-                  <div className={styles.filterGroup}>
-                    <label>End Range</label>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold uppercase tracking-[0.05em] text-cool-gray">
+                      End Range
+                    </label>
                     <input
                       type="datetime-local"
+                      className={datetimeInputClass}
                       value={end}
                       onChange={(e) => setEnd(e.target.value)}
                     />
                   </div>
                 </div>
 
-                <div className={styles.rightActions}>
+                <div className="ml-auto flex gap-4">
                   <Button
-                    variant="outlined"
-                    className={styles.actionButton}
+                    variant="default"
+                    className="h-10"
                     onClick={() => {
                       fetchLatest(true)
                       fetchHistory(true)
@@ -338,7 +293,7 @@ export const Dashboard: React.FC = () => {
 
                   <Button
                     variant="primary"
-                    className={styles.actionButton}
+                    className="h-10"
                     onClick={() => {
                       const baseUrl =
                         import.meta.env.VITE_API_URL ||
@@ -354,51 +309,24 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
 
-            <div className={styles.chartsGrid}>
+            <div className="mt-12 flex flex-col gap-16">
               {[
                 { data: tempData, info: getMetricInfo('0') },
                 { data: humidData, info: getMetricInfo('1') },
                 { data: lightData, info: getMetricInfo('2') },
               ].map((chart, index) => (
-                <div key={index} className={styles.chartSection}>
-                  <h4
-                    style={{
-                      marginBottom: 'var(--space-2)',
-                      color: chart.info.color,
-                    }}
-                  >
+                <div
+                  key={index}
+                  className="border-b border-edge pb-12 last:border-b-0"
+                >
+                  <h4 className={`mb-4 ${chart.info.colorClass}`}>
                     {chart.info.label} ({chart.info.unit.trim()})
                   </h4>
-                  <div className={styles.chartContainer}>
+                  <div className="relative my-4 h-[300px]">
                     {historyLoading ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: '100%',
-                          gap: 'var(--space-2)',
-                        }}
-                      >
-                        <div className="spinner" />
-                        <p style={{ color: 'var(--text-secondary)' }}>
-                          Loading history data...
-                        </p>
-                      </div>
+                      <ParagraphSkeleton />
                     ) : chart.data.length === 0 ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: '100%',
-                        }}
-                      >
-                        <p style={{ color: 'var(--text-secondary)' }}>
-                          No data found.
-                        </p>
-                      </div>
+                      <EmptyState message="No data found." />
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart
@@ -408,36 +336,30 @@ export const Dashboard: React.FC = () => {
                           <CartesianGrid
                             strokeDasharray="3 3"
                             vertical={false}
-                            stroke="var(--color-border)"
+                            stroke={GRID_COLOR}
                           />
                           <XAxis
                             dataKey="time"
-                            tick={{
-                              fontSize: 10,
-                              fill: 'var(--color-cool-gray)',
-                            }}
-                            axisLine={{ stroke: 'var(--color-border)' }}
+                            tick={{ fontSize: 10, fill: AXIS_COLOR }}
+                            axisLine={{ stroke: GRID_COLOR }}
                             tickLine={false}
                             minTickGap={30}
                           />
                           <YAxis
-                            tick={{
-                              fontSize: 10,
-                              fill: 'var(--color-cool-gray)',
-                            }}
+                            tick={{ fontSize: 10, fill: AXIS_COLOR }}
                             axisLine={false}
                             tickLine={false}
                             domain={['auto', 'auto']}
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: 'var(--color-pure-white)',
+                              backgroundColor: palette.white,
                               border: 'none',
-                              borderRadius: '8px',
-                              boxShadow: 'var(--shadow-standard)',
-                              fontSize: '12px',
+                              borderRadius: 8,
+                              boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.08)',
+                              fontSize: 12,
                             }}
-                            itemStyle={{ fontWeight: '600' }}
+                            itemStyle={{ fontWeight: 600 }}
                           />
                           <Line
                             type="monotone"
